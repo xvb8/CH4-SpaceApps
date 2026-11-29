@@ -53,6 +53,25 @@ export function marsProfileAt(lat, lon, regions, criteriaIds, nearest = 4) {
   return { values, neighbors: ranked };
 }
 
+/**
+ * Raw criterion values of the cell of the dense Mars grid (data/mars_grid.json,
+ * tools/build_mars_grid.py) that contains (lat, lon), or null if no grid is loaded.
+ * Cells are row-major from the south-west corner, so the lookup is arithmetic.
+ * Missing data stays null: nothing is blended in from other places.
+ */
+export function marsGridProfileAt(grid, lat, lon, criteriaIds) {
+  if (!grid) return null;
+  const step = grid.step_deg;
+  const nlon = ((((lon + 180) % 360) + 360) % 360) - 180;
+  const row = Math.min(grid.nlat - 1, Math.max(0, Math.floor((lat + 90) / step)));
+  const col = Math.min(grid.nlon - 1, Math.max(0, Math.floor((nlon + 180) / step)));
+  const p = grid.points[row * grid.nlon + col];
+  if (!p) return null;
+  const values = {};
+  for (const k of criteriaIds) values[k] = grid.col[k] == null ? null : p[grid.col[k]] ?? null;
+  return values;
+}
+
 const basic = (e, m) => (e <= 0 || m <= 0 ? 1 / (1 + Math.abs(e - m)) : Math.min(e, m) / Math.max(e, m));
 const fraction = (e, m) => Math.max(0, 1 - Math.abs(e - m));
 const PRESENT_AT = 0.5;

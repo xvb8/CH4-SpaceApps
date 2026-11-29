@@ -35,10 +35,13 @@ async function getJSON(path) {
 }
 
 export async function loadData() {
-  const [sitesFile, gridFile, marsFile, coastFile] = await Promise.all([
+  const [sitesFile, gridFile, marsFile, marsGridFile, coastFile] = await Promise.all([
     getJSON("data/earth_sites.json"),
     getJSON("data/earth_grid.json"),
     getJSON("data/mars_regions.json"),
+    // Optional: dense Mars grid from tools/build_mars_grid.py. Without it the site
+    // falls back to blending the named Mars regions.
+    getJSON("data/mars_grid.json").catch(() => null),
     // Optional: land outlines for the offline Earth globe (tools/generate_coastlines.mjs).
     getJSON("data/earth_coastlines.json").catch(() => null),
   ]);
@@ -67,6 +70,9 @@ export async function loadData() {
     sites,
     grid,
     marsRegions: marsFile.regions,
+    marsGrid: marsGridFile
+      ? { ...marsGridFile, col: Object.fromEntries(marsGridFile.columns.map((c, i) => [c, i])) }
+      : null,
     coastlines: coastFile ? coastFile.rings : null,
     isDemo: Boolean(sitesFile.note && sitesFile.note.startsWith("DEMO")),
     gridStep: gridFile.step_deg ?? 2.5,
