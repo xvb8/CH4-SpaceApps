@@ -15,6 +15,9 @@ only the committed data and on one with the full downloads:
     python tools/build_mars_grid.py --step 5 --layers grs caves gullies
     python tools/build_mars_grid.py --min-profiles 5     # stricter MCS cells
 
+    # download what is missing, only for one region, deleting raw data as it goes
+    python tools/build_mars_grid.py --fetch --free-raw --bbox -10 30 60 100
+
 Layers (each fills the raw columns the existing parsers use, then
 parsers.criteria.to_criteria turns them into criterion values, exactly like
 the anchor-region pipeline):
@@ -79,7 +82,7 @@ def log(msg):
 
 
 # ---------------------------------------------------------------------- layers
-def layer_grs(raw, step, nlat, nlon):
+def layer_grs(raw, step, nlat, nlon, o):
     from parsers.grs import GRS
     g = GRS()
     for idx in range(len(raw)):
@@ -88,7 +91,7 @@ def layer_grs(raw, step, nlat, nlon):
     return f"GRS from {os.path.relpath(g.folder, ROOT)} ({', '.join(sorted(g.grids))})"
 
 
-def layer_caves(raw, step, nlat, nlon):
+def layer_caves(raw, step, nlat, nlon, o):
     from parsers.caves import Caves
     pts = Caves().points  # (lat, lon, diameter_m, type, depth_m, priority)
     count, widest = {}, {}
@@ -103,7 +106,7 @@ def layer_caves(raw, step, nlat, nlon):
     return f"MGC3 caves: {len(pts)} candidates in {len(count)} cells"
 
 
-def layer_gullies(raw, step, nlat, nlon):
+def layer_gullies(raw, step, nlat, nlon, o):
     from parsers.gullies import MAPPED_BANDS, SHAPES_FILE, read_polygon_areas
     if not os.path.exists(SHAPES_FILE):
         raise FileNotFoundError(SHAPES_FILE)
@@ -122,50 +125,138 @@ def layer_gullies(raw, step, nlat, nlon):
     return f"Noblet gullies: {len(polys)} hillslopes in {len(n)} cells"
 
 
-def layer_mola(raw, step, nlat, nlon):
-    from parsers.mola import MOLA
-    m = MOLA()
-    if not any(t.output == "mola_elevation_m" for t in m.tiles):
-        raise FileNotFoundError("no MOLA TOPOGRAPHY .lbl/.img tiles in data/real/mars_mola_megdr")
-    # Mean of a 3x3 sub-sample per cell: one 463 m pixel is not representative of a 148 km cell.
-    offs = (-step / 3, 0.0, step / 3)
-    t0 = time.time()
+def tools_module(name):
+    """Import a script from tools/ (a folder of scripts, not a package)."""
+    tools = os.path.join(ROOT, "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    return __import__(name)
+
+
+def in_bbox(lat, lon, bbox):
+    """bbox = (min_lat, max_lat, west_lon, east_lon) in degrees east; None means everywhere."""
+    if bbox is None:
+        return True
+    lo, hi, w, e = bbox
+    if not lo <= lat <= hi:
+        return False
+    lon, w, e = lon % 360.0, w % 360.0, e % 360.0
+    return w <= lon <= e if w <= e else (lon >= w or lon <= e)
+
+
+def layer_mola(raw, step, nlat, nlon, o):
+    """Topography: group cells by the MEG128 tile that covers them, then load one tile at a
+    time (downloading it first if --fetch), so at most one 130 MB tile is on disk at once
+    when --free-raw is set. Only tiles under the requested region are ever touched."""
+    mf = tools_module("mola_fetch")
+    from parsers.mola import DEFAULT_FOLDER, Tile
+    groups = {}
     for idx in range(len(raw)):
         lat, lon = cell_center(idx, step, nlon)
-        vals = []
-        for dy in offs:
-            for dx in offs:
-                v = m.query(max(-90.0, min(90.0, lat + dy)), lon + dx).get("mola_elevation_m")
-                if v is not None:
-                    vals.append(v)
-        if vals:
-            raw[idx]["mola_elevation_m"] = sum(vals) / len(vals)
-        if idx and idx % 2000 == 0:
-            log(f"  mola {idx}/{len(raw)} cells ({time.time() - t0:.0f}s)")
-    return f"MOLA from {len(m.tiles)} tiles"
+        if abs(lat) > 88 or not in_bbox(lat, lon, o.bbox):  # MEG128 stops at +-88 deg
+            continue
+        groups.setdefault(mf.tile_for(lat, lon), []).append(idx)
+    if not groups:
+        raise FileNotFoundError("no grid cells in the requested region")
+    names = ", ".join(f"{a}/{b}" for a, b in sorted(groups))
+    log(f"  mola: {len(groups)} tile(s) cover the region: {names}")
+    offs = (-step / 3, 0.0, step / 3)  # 3x3 sub-samples: one 463 m pixel is not a 148 km cell
+    done, missing = 0, []
+    for key, idxs in sorted(groups.items()):
+        lbl = os.path.join(DEFAULT_FOLDER, mf.tile_name("t", *key, "lbl"))
+        img = os.path.join(DEFAULT_FOLDER, mf.tile_name("t", *key, "img"))
+        fetched = False
+        if not (os.path.exists(lbl) and os.path.exists(img)):
+            if not o.fetch:
+                missing.append(mf.tile_name("t", *key, "img"))
+                continue
+            lat0, lon0 = cell_center(idxs[0], step, nlon)
+            if mf.fetch_tile(lat0, lon0, DEFAULT_FOLDER, "t") is None:
+                missing.append(mf.tile_name("t", *key, "img") + " (download failed)")
+                continue
+            fetched = True
+        tile = Tile(lbl)
+        if not tile.img:
+            missing.append(os.path.basename(lbl) + " (no matching .img)")
+            continue
+        for idx in idxs:
+            lat, lon = cell_center(idx, step, nlon)
+            vals = [tile.value(max(-90.0, min(90.0, lat + dy)), lon + dx)
+                    for dy in offs for dx in offs
+                    if tile.contains(max(-90.0, min(90.0, lat + dy)), lon + dx)]
+            if vals:
+                raw[idx]["mola_elevation_m"] = sum(vals) / len(vals)
+        done += 1
+        log(f"  mola: tile {key[0]}/{key[1]} done ({len(idxs)} cells)")
+        if fetched and o.free_raw:
+            os.remove(tile.img)
+            log(f"  mola: removed {os.path.basename(tile.img)} (--free-raw)")
+    if missing:
+        log("  mola: tiles not on disk: " + ", ".join(missing) + ("" if o.fetch else "  (add --fetch to download them)"))
+    if not done:
+        raise FileNotFoundError("no MOLA TOPOGRAPHY tiles available")
+    return f"MOLA from {done}/{len(groups)} tiles"
 
 
-def layer_mcs(raw, step, nlat, nlon, min_profiles):
-    from parsers.mcs import MCS
-    m = MCS()
-    for name, why in m.missing:
+def layer_mcs(raw, step, nlat, nlon, o):
+    """Surface temperature. MCS tables are indexed by time, not place, so the downloader
+    samples days across a Mars year (every season, all six 4-hour tables of each day) and each
+    day is reduced to per-bin statistics and then deleted (--free-raw). Profiles are binned at
+    --mcs-bin-deg (>= the grid step) because one day only crosses a bin a few times, then every
+    grid cell takes its bin's value. Note MCS is sun-synchronous (~3 am / 3 pm), so the mean is
+    the mean of those two local times, not a 24-hour mean."""
+    from parsers import mcs as M
+    folder = M.DEFAULT_FOLDER
+    bin_deg = max(step, o.mcs_bin_deg)
+    b_lat, b_lon = axes(bin_deg)
+    agg, seen, missing, n_prof = {}, set(), [], 0
+
+    def take(lbl):
+        nonlocal n_prof
+        if lbl in seen:
+            return
+        seen.add(lbl)
+        for lat, lon, t in M.iter_profiles(lbl, [folder], missing):
+            a = agg.setdefault(cell_index(lat, lon, bin_deg, b_lat, b_lon), [0, 0.0, t, t])
+            a[0] += 1
+            a[1] += t
+            a[2] = min(a[2], t)
+            a[3] = max(a[3], t)
+            n_prof += 1
+
+    for lbl in M.find_labels([folder]):
+        take(lbl)
+    if o.fetch:
+        mf = tools_module("mcs_fetch")
+        days = ([__import__("datetime").date.fromisoformat(d) for d in o.mcs_dates]
+                if o.mcs_dates else mf.sample_dates(o.mcs_my, o.mcs_samples))
+        log(f"  mcs: fetching {len(days)} day(s) (~{len(days) * 36} MB in all, "
+            f"{'each deleted after use' if o.free_raw else 'kept on disk'})")
+        for day in days:
+            for lbl in mf.fetch_day(day, folder):
+                take(str(lbl))
+            if o.free_raw:
+                mf.remove_day(day, folder)
+            log(f"  mcs: {day} done, {n_prof} profiles so far")
+    for name, why in missing[:3]:
         log(f"  mcs: skipped {name}: missing {', '.join(why)}")
-    if not m.profiles:
-        raise FileNotFoundError("no usable MCS DDR profiles (need the .TAB and the .FMT structure files)")
-    agg = {}
-    for lat, lon, t in m.profiles:
-        a = agg.setdefault(cell_index(lat, lon, step, nlat, nlon), [0, 0.0, t, t])
-        a[0] += 1
-        a[1] += t
-        a[2] = min(a[2], t)
-        a[3] = max(a[3], t)
+    if len(missing) > 3:
+        log(f"  mcs: ... and {len(missing) - 3} more tables with the same problem")
+    if not n_prof:
+        raise FileNotFoundError("no usable MCS profiles (add --fetch to download days; "
+                                "the .FMT structure file must also be available)")
     used = 0
-    for idx, (n, total, tmin, tmax) in agg.items():
-        if n >= min_profiles:
-            raw[idx].update(mcs_surface_temp_k_mean=total / n, mcs_surface_temp_k_min=tmin,
-                            mcs_surface_temp_k_max=tmax, mcs_profiles=n)
+    for idx in range(len(raw)):
+        lat, lon = cell_center(idx, step, nlon)
+        if not in_bbox(lat, lon, o.bbox):
+            continue
+        a = agg.get(cell_index(lat, lon, bin_deg, b_lat, b_lon))
+        if a and a[0] >= o.min_profiles:
+            raw[idx].update(mcs_surface_temp_k_mean=a[1] / a[0], mcs_surface_temp_k_min=a[2],
+                            mcs_surface_temp_k_max=a[3], mcs_profiles=a[0])
             used += 1
-    return f"MCS: {len(m.profiles)} profiles, {used} cells with >= {min_profiles} profiles"
+    return (f"MCS: {n_prof} profiles in {len(agg)} {bin_deg:g} deg bins, "
+            f"{used} cells with >= {o.min_profiles} profiles")
 
 
 # ------------------------------------------------------- row -> UI criterion value
@@ -200,8 +291,21 @@ def main(argv=None):
     ap.add_argument("--out", default=os.path.join(ROOT, "data", "mars_grid.json"))
     ap.add_argument("--layers", nargs="+", choices=ALL_LAYERS, default=ALL_LAYERS)
     ap.add_argument("--min-profiles", type=int, default=3,
-                    help="MCS: minimum profiles in a cell before its temperature is used (default 3)")
+                    help="MCS: minimum profiles in a bin before its temperature is used (default 3)")
+    ap.add_argument("--fetch", action="store_true",
+                    help="download missing MOLA tiles / MCS days (only the ones the region needs)")
+    ap.add_argument("--free-raw", action="store_true",
+                    help="with --fetch, delete each downloaded tile/day after it has been reduced")
+    ap.add_argument("--bbox", type=float, nargs=4, metavar=("MINLAT", "MAXLAT", "WLON", "ELON"),
+                    help="limit MOLA and MCS to this region (degrees east), e.g. --bbox -10 30 60 100")
+    ap.add_argument("--mcs-my", type=int, default=33, help="Mars year to sample for MCS (default 33)")
+    ap.add_argument("--mcs-samples", type=int, default=24, help="MCS days to sample through that year (default 24)")
+    ap.add_argument("--mcs-dates", nargs="+", metavar="YYYY-MM-DD",
+                    help="fetch these specific MCS days instead of sampling a Mars year")
+    ap.add_argument("--mcs-bin-deg", type=float, default=5.0,
+                    help="MCS: bin size in degrees, at least the grid step (default 5)")
     args = ap.parse_args(argv)
+    args.bbox = tuple(args.bbox) if args.bbox else None
 
     nlat, nlon = axes(args.step)
     raw = [{} for _ in range(nlat * nlon)]
@@ -210,8 +314,8 @@ def main(argv=None):
         t0 = time.time()
         try:
             fn = {"grs": layer_grs, "caves": layer_caves, "gullies": layer_gullies,
-                  "mola": layer_mola, "mcs": lambda *a: layer_mcs(*a, args.min_profiles)}[name]
-            msg = fn(raw, args.step, nlat, nlon)
+                  "mola": layer_mola, "mcs": layer_mcs}[name]
+            msg = fn(raw, args.step, nlat, nlon, args)
             built.append(name)
             log(f"[{name}] {msg} ({time.time() - t0:.1f}s)")
         except (FileNotFoundError, OSError) as e:

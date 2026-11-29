@@ -11,3 +11,10 @@ tmp/
 tools/_wtf_test.txt
 
 data/real/mars_gullies_noblet/GG_Aspect_Gradient_stats.txt
+
+# Raw tiles/days fetched on demand by tools/mola_fetch.py and tools/mcs_fetch.py (60-130 MB each; GitHub rejects >100 MB).
+# The small derived grid (data/mars_grid.json) is what gets committed.
+data/real/mars_mola_megdr/*.img
+data/real/mars_mola_megdr/*.hdr
+data/real/pds_mcs/[0-9]*/
+data/real/pds_mcs/.volumes.json

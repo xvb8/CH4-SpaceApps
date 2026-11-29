@@ -24,7 +24,10 @@ DEFAULT_FOLDER = os.path.join(DATA_ROOT, "pds_mcs")
 # Column names to look for in MCS_DDR1.FMT (first match wins, case-insensitive)
 LAT_NAMES = ("PROFILE_LAT",)
 LON_NAMES = ("PROFILE_LON",)
-TSURF_NAMES = ("T_SURF",)
+TSURF_NAMES = ("T_SURF", "TSURF", "SURF_T", "T_SURFACE", "SURFACE_TEMPERATURE")
+# If none of the exact names is in the .FMT, accept a column that looks like surface
+# temperature (T_SURF, TSURF, SURF_TEMP, SURFACE_T, ...) but not its error or quality flag.
+_TSURF_LIKE = re.compile(r"^(T_?SURF|SURF(ACE)?_?T(EMP(ERATURE)?)?)(?!.*(ERR|QUAL|FLAG))")
 NODATA_AT_OR_BELOW = -9999.0
 OUTPUTS = ("mcs_surface_temp_k_mean", "mcs_surface_temp_k_min", "mcs_surface_temp_k_max", "mcs_profiles")
 
@@ -66,10 +69,14 @@ def parse_fmt(path):
     return cols
 
 
-def _pick(cols, names):
+def _pick(cols, names, like=None):
     for n in names:
         if n in cols:
             return cols[n]
+    if like is not None:
+        for n, pos in cols.items():
+            if like.match(n) and not any(w in n for w in ("ERR", "QUAL", "FLAG")):
+                return pos
     return None
 
 
@@ -82,40 +89,78 @@ def _field(line, pos):
     return None if v <= NODATA_AT_OR_BELOW else v
 
 
+def find_labels(folders):
+    """All DDR labels under the given folders (the archive nests them in subfolders)."""
+    labels = []
+    for f in folders:
+        if f and os.path.isdir(f):
+            labels += glob.glob(os.path.join(f, "**", "*DDR*.LBL*"), recursive=True)
+            labels += glob.glob(os.path.join(f, "**", "*ddr*.lbl"), recursive=True)
+    return sorted(set(labels))
+
+
+def _find_fmt(name, folder, roots):
+    """MCS_DDR1.FMT next to the label, else anywhere under the given roots (one copy is enough)."""
+    here = _find(folder, name)
+    if here:
+        return here
+    for root in roots:
+        if root and os.path.isdir(root):
+            hits = [p for p in glob.glob(os.path.join(root, "**", "*"), recursive=True)
+                    if os.path.basename(p).lower() == name.lower()]
+            if hits:
+                return hits[0]
+    return None
+
+
+def iter_profiles(lbl, roots=(), missing=None):
+    """Yield (lat, lon, T_surf_K) for every usable profile in one DDR label's table.
+
+    Reads one row at a time, so a table never has to be held in memory. If the label's
+    table or format file is not found, or the .FMT has no surface-temperature column,
+    nothing is yielded and the reason is appended to `missing`.
+    """
+    folder = os.path.dirname(lbl)
+    lab = parse_label(lbl)
+    tab = _find(folder, lab["table"]) if lab["table"] else None
+    fmt = _find_fmt(lab["structure"], folder, (folder, *roots))
+    if not tab or not fmt:
+        if missing is not None:
+            missing.append((os.path.basename(lbl), [n for n, p in ((lab["table"], tab), (lab["structure"], fmt)) if not p]))
+        return
+    cols = parse_fmt(fmt)
+    lat_c, lon_c = _pick(cols, LAT_NAMES), _pick(cols, LON_NAMES)
+    t_c = _pick(cols, TSURF_NAMES, _TSURF_LIKE)
+    if not (lat_c and lon_c and t_c):
+        if missing is not None:
+            names = ", ".join(sorted(cols)[:60])
+            missing.append((os.path.basename(lbl), [f"lat/lon/surface-T columns in {lab['structure']} (it has: {names})"]))
+        return
+    # A DDR record (one profile) is ROW_BYTES long and spans many physical lines (a short
+    # header, then one line per pressure level), so records are cut by size, not by line.
+    # The .FMT start bytes are offsets inside that record.
+    with open(tab, "rb") as f:
+        f.seek(lab["start_byte"] - 1)  # skip the header before the table
+        data = f.read()
+    size = lab["row_bytes"]
+    if size:
+        records = (data[i * size:(i + 1) * size].decode("latin-1") for i in range(-(-len(data) // size)))  # ceil: the last record may be short
+    else:
+        records = data.decode("latin-1").splitlines()
+    for rec in records:
+        lat, lon, t = _field(rec, lat_c), _field(rec, lon_c), _field(rec, t_c)
+        if lat is not None and lon is not None and t is not None:
+            yield lat, lon, t
+
+
 class MCS:
     def __init__(self, folder=DEFAULT_FOLDER, extra_folders=()):
         self.profiles = []  # (lat, lon, t_surf_k)
         self.missing = []
         folders = [f for f in (folder, *extra_folders) if f and os.path.isdir(f)]
-        # DDR archives sometimes nest the .LBL/.TAB inside a subdirectory whose
-        # name mirrors the .TAB file (e.g. data/real/pds_mcs/2006092416_DDR.TAB/...),
-        # so walk each root recursively rather than globbing a single level.
-        labels = []
-        for f in folders:
-            labels += glob.glob(os.path.join(f, "**", "*DDR*.LBL*"), recursive=True)
-            labels += glob.glob(os.path.join(f, "**", "*ddr*.lbl"), recursive=True)
-        for lbl in sorted(set(labels)):
-            self._load(lbl)
-
-    def _load(self, lbl):
-        folder = os.path.dirname(lbl)
-        lab = parse_label(lbl)
-        tab = _find(folder, lab["table"]) if lab["table"] else None
-        fmt = _find(folder, lab["structure"])
-        if not tab or not fmt:
-            self.missing.append((os.path.basename(lbl), [n for n, p in ((lab["table"], tab), (lab["structure"], fmt)) if not p]))
-            return
-        cols = parse_fmt(fmt)
-        lat_c, lon_c, t_c = _pick(cols, LAT_NAMES), _pick(cols, LON_NAMES), _pick(cols, TSURF_NAMES)
-        if not (lat_c and lon_c and t_c):
-            self.missing.append((os.path.basename(lbl), ["lat/lon/T_surf columns in " + lab["structure"]]))
-            return
-        with open(tab, errors="replace") as f:
-            f.read(lab["start_byte"] - 1)  # skip the header before the table
-            for line in f:
-                lat, lon, t = _field(line, lat_c), _field(line, lon_c), _field(line, t_c)
-                if lat is not None and lon is not None and t is not None:
-                    self.profiles.append((lat, lon, t))
+        # DDR archives nest the .LBL/.TAB inside subfolders, so walk each root recursively.
+        for lbl in find_labels(folders):
+            self.profiles.extend(iter_profiles(lbl, folders, self.missing))
 
     def query(self, lat, lon, radius_km=200):
         if not self.profiles:
