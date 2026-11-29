@@ -24,7 +24,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 
 // Modules swapped for the sandbox build.
 const SUBSTITUTE = { "js/globes.js": "js/canvas-globes.js", "js/photos.js": "js/photos-offline.js" };
-const DATA_FILES = ["data/earth_sites.json", "data/earth_grid.json", "data/mars_regions.json", "data/earth_coastlines.json"];
+const DATA_FILES = ["data/earth_sites.json", "data/earth_grid.json", "data/mars_regions.json", "data/mars_grid.json", "data/earth_coastlines.json"];
 const LOGO = "assets/ch4-logo.jpg";
 
 // ------------------------------------------------------------- mini bundler

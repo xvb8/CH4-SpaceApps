@@ -43,13 +43,15 @@ Source base URL:
         urn-nasa-pds-mgs_mola_topography_derived/meg128/{filename}
 """
 from __future__ import annotations
-import argparse, sys, urllib.request
+import argparse, os, sys, urllib.request
 from pathlib import Path
 
-BASE = (
+# MOLA_BASE_URL lets you point at a mirror (or a local test server).
+BASE = os.environ.get("MOLA_BASE_URL") or (
     "https://pds-geosciences.wustl.edu/mgs/"
     "urn-nasa-pds-mgs_mola_topography_derived/meg128"
 )
+BASE = BASE.rstrip("/")
 PRODUCTS = {"c": "counts", "r": "radii", "t": "topography"}
 EXTS_MAIN = ["img", "lbl"]
 EXTS_LABELS = ["hdr", "xml"]
@@ -118,34 +120,68 @@ def head_size(url: str) -> int | None:
 
 
 def stream_download(url: str, dest: Path, chunk: int = 1 << 16) -> bool:
+    """Download url to dest, resuming a partial file when the server honours Range.
+
+    If the server answers a resume request with the whole file (HTTP 200, not 206),
+    the partial file is overwritten instead of appended to, so it can never be corrupted.
+    """
     resume_from = dest.stat().st_size if dest.exists() else 0
-    headers = {}
+    headers = {"User-Agent": "CH4-SpaceApps/1.0 (PDS fetcher)"}
     if resume_from:
         headers["Range"] = f"bytes={resume_from}-"
     req = urllib.request.Request(url, headers=headers)
-    mode = "ab" if resume_from else "wb"
     try:
-        with urllib.request.urlopen(req, timeout=120) as r, open(dest, mode) as f:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            if resume_from and getattr(r, "status", 200) != 206:
+                resume_from = 0                      # server sent the whole file again
             total = r.headers.get("Content-Length")
             total_i = int(total) + resume_from if total else None
             read = resume_from
-            while True:
-                buf = r.read(chunk)
-                if not buf:
-                    break
-                f.write(buf)
-                read += len(buf)
-                if total_i:
-                    pct = 100 * read / total_i
-                    print(
-                        f"\r  {dest.name}: {read/1e6:.1f} / {total_i/1e6:.1f} MB ({pct:.1f}%)",
-                        end="", flush=True,
-                    )
-            print()
+            with open(dest, "ab" if resume_from else "wb") as f:
+                while True:
+                    buf = r.read(chunk)
+                    if not buf:
+                        break
+                    f.write(buf)
+                    read += len(buf)
+                    if total_i and sys.stderr.isatty():
+                        print(f"\r  {dest.name}: {read/1e6:.1f} / {total_i/1e6:.1f} MB "
+                              f"({100 * read / total_i:.1f}%)", end="", file=sys.stderr, flush=True)
+            if sys.stderr.isatty():
+                print(file=sys.stderr)
         return True
     except Exception as ex:
         print(f"  FAILED: {ex}", file=sys.stderr)
         return False
+
+
+def fetch_tile(lat: float, lon: float, out, product: str = "t", with_labels: bool = False):
+    """Download (or resume, or skip if complete) the MEG128 tile containing (lat, lon).
+
+    Returns the list of local paths [.lbl, .img, ...] or None if any file failed.
+    A file counts as complete only if its size matches the server's Content-Length
+    (or, when the server does not report one, if it is non-empty), so a partly
+    downloaded tile is resumed instead of being silently trusted.
+    """
+    lat_pref, lon_pref = tile_for(lat, lon)
+    out = Path(out); out.mkdir(parents=True, exist_ok=True)
+    exts = ["lbl", "img"] + (EXTS_LABELS if with_labels else [])
+    paths = []
+    for ext in exts:
+        name = tile_name(product, lat_pref, lon_pref, ext)
+        url, dest = f"{BASE}/{name}", out / name
+        want = head_size(url)
+        have = dest.stat().st_size if dest.exists() else 0
+        if have and (want is None or have == want):
+            paths.append(dest)
+            continue
+        if want is not None and have > want:      # corrupt: bigger than the server's copy
+            dest.unlink()
+        print(f"> {name}" + (f" ({want / 1e6:.1f} MB)" if want else ""), file=sys.stderr)
+        if not stream_download(url, dest):
+            return None
+        paths.append(dest)
+    return paths
 
 
 def main():
@@ -184,12 +220,8 @@ def main():
             size_s = f"{size/1e6:.1f} MB" if size else "?"
             print(f"  {name}  ({size_s})  {url}")
             continue
-        dest = out / name
-        if dest.exists() and dest.stat().st_size > 0:
-            print(f"  {name}: already present ({dest.stat().st_size/1e6:.1f} MB), skipping")
-            continue
-        print(f"\n> {name}")
-        stream_download(url, dest)
+        fetch_tile(args.lat, args.lon, out, args.product, args.with_labels)
+        break
 
 
 if __name__ == "__main__":

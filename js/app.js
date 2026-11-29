@@ -1,6 +1,6 @@
 import { CRITERIA, CATEGORIES, CRITERIA_IDS, PRESETS, RULES, categoryOf, inCoverage } from "./criteria.js";
 import { loadData } from "./data.js";
-import { marsProfileAt, scoreLocationsWithWeights, topN, angularDistance } from "./scoring.js";
+import { marsProfileAt, marsGridProfileAt, scoreLocationsWithWeights, topN, angularDistance } from "./scoring.js";
 import { frozenWeights, buildPyramid, search as prunedSearch } from "./analog-search.js";
 import { startStarfield } from "./background.js";
 import { cesiumAvailable, initIon, createMarsViewer, createEarthViewer } from "./globes.js";
@@ -36,6 +36,45 @@ const fmtLat = (lat) => `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? "N" : "S"}`;
 const fmtLon = (lon) => `${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? "E" : "W"}`;
 const fmt = (x, d = 2) => (x == null || Number.isNaN(x) ? "–" : Number(x).toFixed(d));
 const normLon = (lon) => ((((lon + 180) % 360) + 360) % 360) - 180;
+
+// Mars profile values are raw measurements in each criterion's own unit (mineral
+// abundance, metres, kelvin...), not 0-1 scores, so a bar's length is the value's
+// position within that criterion's range across all Mars regions (anchored at 0).
+const marsRanges = new WeakMap();
+// Values of one criterion across the dense Mars grid when loaded, else across the named regions.
+function marsValues(data, id) {
+  const g = data.marsGrid;
+  if (g) {
+    const i = g.col[id];
+    return i == null ? [] : g.points.map((p) => p[i]);
+  }
+  return data.marsRegions.map((r) => r.values[id]);
+}
+function marsRange(data, id) {
+  let cache = marsRanges.get(data);
+  if (!cache) marsRanges.set(data, (cache = {}));
+  if (!cache[id]) {
+    const vs = marsValues(data, id).filter((v) => v != null && !Number.isNaN(v));
+    cache[id] = vs.length ? { lo: Math.min(0, ...vs), hi: Math.max(...vs) } : { lo: 0, hi: 0 };
+  }
+  return cache[id];
+}
+function barPercent(v, data, id) {
+  if (v == null || Number.isNaN(v)) return 0;
+  const { lo, hi } = marsRange(data, id);
+  if (hi <= lo) return 0;
+  return Math.min(100, Math.max(0, ((v - lo) / (hi - lo)) * 100));
+}
+// Readable for any magnitude: 250, 6.69, 0.0198, 1.7e-4.
+function fmtValue(v) {
+  if (v == null || Number.isNaN(v)) return "–";
+  const a = Math.abs(v);
+  if (a === 0) return "0";
+  if (a >= 100) return v.toFixed(0);
+  if (a >= 10) return v.toFixed(1);
+  if (a >= 0.01) return v.toFixed(2);
+  return v.toExponential(1);
+}
 
 let toastTimer;
 function toast(msg) {
@@ -273,7 +312,10 @@ function renderQuickPicks() {
 
 function setTarget(lat, lon, { fly = false } = {}) {
   lon = normLon(lon);
-  const { values, neighbors } = marsProfileAt(lat, lon, state.data.marsRegions, CRITERIA_IDS);
+  // Named regions only label the spot; with a dense grid the values are the grid
+  // cell's own (null stays null), otherwise they are blended from the nearest regions.
+  const { values: blended, neighbors } = marsProfileAt(lat, lon, state.data.marsRegions, CRITERIA_IDS);
+  const values = marsGridProfileAt(state.data.marsGrid, lat, lon, CRITERIA_IDS) ?? blended;
   // Invalidate any criterion whose Mars source doesn't cover (lat, lon). Nulls are
   // then dropped from similarity, mean, spread, weight and total in scoring.js.
   const profile = { ...values };
@@ -301,7 +343,7 @@ function setTarget(lat, lon, { fly = false } = {}) {
         const na = v == null;
         return `
         <div class="profile-row${na ? " is-na" : ""}" style="--cat:${categoryOf(c).color}">
-          <span>${esc(c.short)}</span><span class="bar"><i data-w="${(v ?? 0) * 100}"></i></span><span class="v">${fmt(v)}</span>
+          <span>${esc(c.short)}</span><span class="bar"><i data-w="${barPercent(v, state.data, c.id)}"></i></span><span class="v">${fmtValue(v)}</span>
         </div>`;
       }).join("")}
     </div>`;
