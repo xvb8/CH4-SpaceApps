@@ -87,13 +87,27 @@ def fmt_urls(vol: int) -> list[str]:
 
 
 # --------------------------------------------------------------------- http helpers
+LAST_ERROR = ""   # why the most recent exists() call said no (shown when a volume is not found)
+
+
 def exists(url: str) -> bool:
-    try:
-        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return 200 <= r.status < 300
-    except (urllib.error.URLError, OSError):
-        return False
+    """True if the URL answers. Tries HEAD, then a 1-byte ranged GET, because some servers
+    refuse HEAD. The reason for a failure is kept in LAST_ERROR."""
+    global LAST_ERROR
+    for method, extra in (("HEAD", {}), ("GET", {"Range": "bytes=0-0"})):
+        try:
+            req = urllib.request.Request(url, method=method, headers={"User-Agent": UA, **extra})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                if 200 <= r.status < 300:
+                    return True
+                LAST_ERROR = f"{method} {url} -> HTTP {r.status}"
+        except urllib.error.HTTPError as e:
+            LAST_ERROR = f"{method} {url} -> HTTP {e.code} {e.reason}"
+            if e.code == 404:          # definitely not there; no point trying GET
+                return False
+        except (urllib.error.URLError, OSError) as e:
+            LAST_ERROR = f"{method} {url} -> {type(e).__name__}: {getattr(e, 'reason', e)}"
+    return False
 
 
 def resolve_volume(day: dt.date, cache_file: Path | None = None) -> int | None:
@@ -108,13 +122,17 @@ def resolve_volume(day: dt.date, cache_file: Path | None = None) -> int | None:
     if key in cache:
         return cache[key]
     probe = stems(day)[0]
+    tried = []
     for vol in volume_candidates(day):
+        tried.append(day_url(vol, day, probe, "LBL"))
         if exists(day_url(vol, day, probe, "LBL")) or any(exists(day_url(vol, day, s, "LBL")) for s in stems(day)[1:]):
             cache[key] = vol
             if cache_file:
                 cache_file.parent.mkdir(parents=True, exist_ok=True)
                 cache_file.write_text(json.dumps(cache, indent=1))
             return vol
+    print(f"  no volume found for {day}. Tried (first hour only shown):", *tried, sep="\n    ", file=sys.stderr)
+    print(f"  last response: {LAST_ERROR or 'n/a'}", file=sys.stderr)
     return None
 
 
