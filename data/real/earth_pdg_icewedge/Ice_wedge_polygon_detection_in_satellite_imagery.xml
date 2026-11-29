@@ -1,0 +1,1166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<eml:eml xmlns:eml="https://eml.ecoinformatics.org/eml-2.2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:stmml="http://www.xml-cml.org/schema/stmml-1.2" packageId="doi:10.18739/A2KW57K57" xsi:schemaLocation="eml://ecoinformatics.org/eml-2.1.1 eml.xsd https://eml.ecoinformatics.org/eml-2.2.0 https://eml.ecoinformatics.org/eml-2.2.0/eml.xsd" system="uuid">
+  <dataset id="urn-uuid-21e135b8-8ac5-4a31-ab58-0e57e85d2a78" scope="document">
+    <title>Ice-wedge polygon detection in satellite imagery from pan-Arctic regions, Permafrost Discovery Gateway, 2001-2021</title>
+    <creator id="5159408553647747">
+      <individualName>
+        <givenName>Chandi</givenName>
+        <surName>Witharana</surName>
+      </individualName>
+      <positionName>Principal investigator</positionName>
+      <electronicMailAddress>chandi.witharana@uconn.edu</electronicMailAddress>
+      <userId directory="https://orcid.org">https://orcid.org/0000-0002-7587-535X</userId>
+    </creator>
+    <creator id="3085411466801613">
+      <individualName>
+        <givenName>Mahendra R.</givenName>
+        <surName>Udawalpola</surName>
+      </individualName>
+      <positionName>Postdoc</positionName>
+      <userId directory="https://orcid.org">https://orcid.org/0000-0002-3521-1508</userId>
+    </creator>
+    <creator id="9970522196934352">
+      <individualName>
+        <givenName>Amal S.</givenName>
+        <surName>Perera</surName>
+      </individualName>
+      <positionName>Postdoc</positionName>
+      <userId directory="https://orcid.org">https://orcid.org/0000-0003-3683-2098</userId>
+    </creator>
+    <creator id="5400520862975752">
+      <individualName>
+        <givenName>Amit</givenName>
+        <surName>Hasan</surName>
+      </individualName>
+      <positionName>Graduate Student</positionName>
+      <userId directory="https://orcid.org">https://orcid.org/0000-0001-8774-0228</userId>
+    </creator>
+    <creator id="9524231309124696">
+      <individualName>
+        <givenName>Elias</givenName>
+        <surName>Manos</surName>
+      </individualName>
+      <positionName>Graduate Student</positionName>
+      <userId directory="https://orcid.org">https://orcid.org/0000-0002-7350-0116</userId>
+    </creator>
+    <creator id="8827111111007992">
+      <individualName>
+        <givenName>Anna</givenName>
+        <surName>Liljedahl</surName>
+      </individualName>
+      <organizationName>Woodwell Climate Research Center</organizationName>
+      <positionName>Associate Scientist</positionName>
+      <electronicMailAddress>aliljedahl@woodwellclimate.org</electronicMailAddress>
+      <onlineUrl>https://www.woodwellclimate.org/</onlineUrl>
+      <userId directory="https://orcid.org">https://orcid.org/0000-0001-7114-6443</userId>
+    </creator>
+    <creator id="8542239761558514">
+      <individualName>
+        <givenName>Mikhail</givenName>
+        <surName>Kanevskiy</surName>
+      </individualName>
+      <organizationName>University of Alaska Fairbanks</organizationName>
+      <positionName>Research Assistant Professor</positionName>
+      <electronicMailAddress>mkanevskiy@alaska.edu</electronicMailAddress>
+      <userId directory="https://orcid.org">https://orcid.org/0000-0003-0565-0187</userId>
+    </creator>
+    <creator id="4887855960358731">
+      <individualName>
+        <givenName>M. Torre</givenName>
+        <surName>Jorgenson</surName>
+      </individualName>
+      <organizationName>Alaska Ecoscience</organizationName>
+      <positionName>Landscape Ecologist</positionName>
+      <electronicMailAddress>ecoscience@alaska.net</electronicMailAddress>
+      <userId directory="https://orcid.org">https://orcid.org/0000-0002-9834-8851</userId>
+    </creator>
+    <creator id="6828102356112137">
+      <individualName>
+        <givenName>Ronald</givenName>
+        <surName>Daanen</surName>
+      </individualName>
+      <organizationName>Department of Natural Resources, State of Alaska</organizationName>
+      <positionName>Geologist</positionName>
+      <electronicMailAddress>ronald.daanen@alaska.gov</electronicMailAddress>
+    </creator>
+    <creator id="9553366300170928">
+      <individualName>
+        <givenName>Benjamin</givenName>
+        <surName>Jones</surName>
+      </individualName>
+      <organizationName>University of Alaska Fairbanks</organizationName>
+      <positionName>Research Assistant Professor</positionName>
+      <electronicMailAddress>bmjones3@alaska.edu</electronicMailAddress>
+      <userId directory="https://orcid.org">https://orcid.org/0000-0002-1517-4711</userId>
+    </creator>
+    <creator id="6543419854783690">
+      <individualName>
+        <givenName>Howard</givenName>
+        <surName>Epstein</surName>
+      </individualName>
+      <organizationName>University of Virginia</organizationName>
+      <positionName>Professor</positionName>
+      <electronicMailAddress>hee2b@virginia.edu</electronicMailAddress>
+      <userId directory="https://orcid.org">https://orcid.org/0000-0003-2817-4486</userId>
+    </creator>
+    <creator id="6415383173355466">
+      <individualName>
+        <givenName>Matthew B.</givenName>
+        <surName>Jones</surName>
+      </individualName>
+      <organizationName>National Center for Ecological Analysis and Synthesis</organizationName>
+      <positionName>Director of Informatics R&amp;D</positionName>
+      <electronicMailAddress>jones@nceas.ucsb.edu</electronicMailAddress>
+      <userId directory="https://orcid.org">https://orcid.org/0000-0003-0077-4738</userId>
+    </creator>
+    <creator id="5773636283272870">
+      <individualName>
+        <givenName>Robyn</givenName>
+        <surName>Thiessen-bock</surName>
+      </individualName>
+      <organizationName>National Center for Ecological Analysis and Synthesis</organizationName>
+      <positionName>Software Developer</positionName>
+      <userId directory="https://orcid.org">https://orcid.org/0000-0002-1615-3963</userId>
+    </creator>
+    <creator id="2078862800717214">
+      <individualName>
+        <givenName>Juliet</givenName>
+        <surName>Cohen</surName>
+      </individualName>
+      <organizationName>National Center for Ecological Analysis and Synthesis</organizationName>
+      <positionName>Data Scientist</positionName>
+      <userId directory="https://orcid.org">https://orcid.org/0000-0001-8217-4028</userId>
+    </creator>
+    <creator id="1394968765052336">
+      <individualName>
+        <givenName>Kastan</givenName>
+        <surName>Day</surName>
+      </individualName>
+      <organizationName>National Center for Supercomputing Applications</organizationName>
+      <positionName>AI Consultant</positionName>
+      <userId directory="https://orcid.org">https://orcid.org/0000-0002-1989-3406</userId>
+    </creator>
+    <pubDate>2023</pubDate>
+    <abstract>
+      <para>Data are available for download at http://arcticdata.io/data/10.18739/A2KW57K57</para>
+      <para>Permafrost can be indirectly detected via remote sensing techniques through the presence of ice-wedge polygons, which are a ubiquitous ground surface feature in tundra regions. Ice-wedge polygons form through repeated annual cracking of the ground during cold winter days. In spring, the cracks fill in with snowmelt water, creating ice wedges, which are connected across the landscape in an underground network and that can grow to several meters depth and width. The growing ice wedges push the soil upwards, forming ridges that bound low-centered ice-wedge polygons. If the top of the ice wedge melts, the ground subsides and the ridges become troughs and the ice-wedge polygons become high-centered. Here, a Convolutional Neural Network is used to map the boundaries of individual ice-wedge polygons based on high-resolution commercial satellite imagery obtained from the Polar Geospatial Center. This satellite imagery used for the detection of ice-wedge polygons represent years between 2001 and 2021, so this dataset represents ice-wedge polygons mapped from different years. This dataset does not include a time series (i.e. same area mapped more than once). The shapefiles are masked, reprojected, and processed into GeoPackages with calculated attributes for each ice-wedge polygon such as circumference and width. The GeoPackages are then rasterized with new calculated attributes for ice-wedge polygon coverage such a coverage density. This release represents the region classified as “high ice” by Brown et al. 1997. The dataset is available to explore on the Permafrost Discovery Gateway (PDG), an online platform that aims to make big geospatial permafrost data accessible to enable knowledge-generation by researchers and the public. The PDG project creates various pan-Arctic data products down to the sub-meter and monthly resolution. Access the PDG Imagery Viewer here: https://arcticdata.io/catalog/portals/permafrost</para>
+      <para>Data limitations in use: This data is part of an initial release of the pan-Arctic data product for ice-wedge polygons, and it is expected that there are constraints on its accuracy and completeness. Users are encouraged to provide feedback regarding how they use this data and issues they encounter during post-processing. Please reach out to the dataset contact or a member of the PDG team via support@arcticdata.io.</para>
+    </abstract>
+    <keywordSet>
+      <keyword>permafrost</keyword>
+      <keyword>ground ice</keyword>
+      <keyword>model</keyword>
+      <keyword>remote sensing</keyword>
+      <keyword>CNN</keyword>
+      <keyword>Convolutional Neural Network</keyword>
+      <keyword>ice-wedge polygons</keyword>
+      <keywordThesaurus>None</keywordThesaurus>
+    </keywordSet>
+    <intellectualRights>
+      <para>This work is dedicated to the public domain under the Creative Commons Universal 1.0 Public Domain Dedication. To view a copy of this dedication, visit https://creativecommons.org/publicdomain/zero/1.0/.</para>
+    </intellectualRights>
+    <distribution>
+      <online>
+        <url function="information">http://doi.org/doi:10.18739/A2KW57K57</url>
+      </online>
+    </distribution>
+    <coverage>
+      <geographicCoverage>
+        <geographicDescription>Pan-Arctic</geographicDescription>
+        <boundingCoordinates>
+          <westBoundingCoordinate>-180</westBoundingCoordinate>
+          <eastBoundingCoordinate>180</eastBoundingCoordinate>
+          <northBoundingCoordinate>90</northBoundingCoordinate>
+          <southBoundingCoordinate>66.5</southBoundingCoordinate>
+        </boundingCoordinates>
+      </geographicCoverage>
+      <temporalCoverage>
+        <rangeOfDates>
+          <beginDate>
+            <calendarDate>2001</calendarDate>
+          </beginDate>
+          <endDate>
+            <calendarDate>2021</calendarDate>
+          </endDate>
+        </rangeOfDates>
+      </temporalCoverage>
+    </coverage>
+    <annotation>
+      <propertyURI label="theme">http://www.w3.org/ns/dcat#theme</propertyURI>
+      <valueURI label="Data science">https://purl.dataone.org/odo/ADCAD_00063</valueURI>
+    </annotation>
+    <annotation>
+      <propertyURI label="theme">http://www.w3.org/ns/dcat#theme</propertyURI>
+      <valueURI label="Cryology">https://purl.dataone.org/odo/ADCAD_00080</valueURI>
+    </annotation>
+    <annotation>
+      <propertyURI label="Data Sensitivity Category">http://purl.dataone.org/odo/SENSO_00000005</propertyURI>
+      <valueURI label="Non-sensitive data">http://purl.dataone.org/odo/SENSO_00000002</valueURI>
+    </annotation>
+    <contact id="4192440603554951">
+      <individualName>
+        <givenName>Chandi</givenName>
+        <surName>Witharana</surName>
+      </individualName>
+      <electronicMailAddress>chandi.witharana@uconn.edu</electronicMailAddress>
+      <userId directory="https://orcid.org">https://orcid.org/0000-0002-7587-535X</userId>
+    </contact>
+    <publisher id="9870491874734940">
+      <organizationName>NSF Arctic Data Center</organizationName>
+      <electronicMailAddress>support@arcticdata.io</electronicMailAddress>
+      <onlineUrl>http://arcticdata.io</onlineUrl>
+      <userId directory="unknown">Q77285095</userId>
+    </publisher>
+    <methods>
+      <methodStep>
+        <description>
+          <section>
+            <title>Ethical Research Practices</title>
+            <para>Data collection procedures followed community standards for ethical research practices by using satellite image data from the Maxar commercial satellite imagery database, a form of remote sensing. No sensitive community data was paired with this satellite imagery, and neither data collection nor dissemination breached any ethical standards. No steps were needed to anonymize or de-identify this dataset as it does not include survey data or other sensitive data associated with individuals or groups in the Arctic. No species data is included, which absolves this dataset from posing a threat to sensitive species or the communities that interact with them.</para>
+          </section>
+        </description>
+      </methodStep>
+      <methodStep>
+        <description>
+          <para>Ice-wedge polygon shapefiles were generated via the Mapping Application for Arctic Permafrost Land Environment (MAPLE). This application integrates the operational-scale GeoAI capabilities into Arctic permafrost modeling. MAPLE is interoperable across heterogenous high-performance computing systems. The main objective of the workflow is to detect ice-wedge polygons in the entire Arctic permafrost tundra region. The workflow processes high resolution satellite images of Alaska, Canada, and Russia, and outputs an ice-wedge polygon map and a map of surface water bodies. The number of polygons detected in an image vary a lot with the image quality, tundra type, landscape.</para>
+          <para>MAPLE citation:</para>
+          <para>Udawalpola, M., Hasan, A., Liljedahl, A. K., Soliman, A., and Witharana, C.: OPERATIONAL-SCALE GEOAI FOR PAN-ARCTIC PERMAFROST FEATURE DETECTION FROM HIGH-RESOLUTION SATELLITE IMAGERY, Int. Arch. Photogramm. Remote Sens. Spatial Inf. Sci., XLIV-M-3-2021, 175–180, https://doi.org/10.5194/isprs-archives-XLIV-M-3-2021-175-2021, 2021.</para>
+          <para>The PDG organization on GitHub hosts all MAPLE repositories: https://github.com/orgs/PermafrostDiscoveryGateway/repositories?type=all</para>
+        </description>
+      </methodStep>
+      <methodStep>
+        <description>
+          <para>Post-processing, clean.</para>
+          <para>Shapefiles cleaned to remove ice-wedge polygons that overlap with glaciers, coastal ocean, lakes, and infrastructure. This is done by executing an intersection operation against shapefiles of known landscape features and the output shapefiles from the step 1.</para>
+          <para>Repository release that contains the script used for this post-processing step: https://github.com/PermafrostDiscoveryGateway/MAPLE_v3/releases/tag/untagged-68a661363da031f9beeb</para>
+          <para>Script used for this post-processing step: https://github.com/PermafrostDiscoveryGateway/MAPLE_v3/blob/main/mpl_inf_clean_arcgis_script.py</para>
+          <para>Package that can be used for same purpose as part of MAPLE: https://github.com/PermafrostDiscoveryGateway/MAPLE_v3/blob/main/mpl_clean_inference.py</para>
+          <para>Spatial files that were used in the intersection operation can be found in the data archive: http://arcticdata.io/data/10.18739/A2KW57K57/cleaning_materials/cleaning_data</para>
+          <para>The references for the shapefiles found in the directory listed above are as follows:</para>
+          <para>1. Infrastructure: SACHI.shp:</para>
+          <para>Bartsch, Annett, Pointner, Georg, &amp;amp;amp; Nitze, Ingmar. (2021). Sentinel-1/2 derived Arctic Coastal Human Impact dataset (SACHI) (Version 1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.4925911</para>
+          <para>Sentinel-1/2 derived Arctic Coastal Human Impact dataset (SACHI) (zenodo.org):https://zenodo.org/record/4925911</para>
+          <para>2. Glaciers: glims_polygons.shp:</para>
+          <para>Raup, B.H.; A. Racoviteanu; S.J.S. Khalsa; C. Helm; R. Armstrong; Y. Arnaud (2007).  "The GLIMS Geospatial Glacier Database: a New Tool for Studying Glacier Change". Global and Planetary Change 56:101--110. (doi:10.1016/j.gloplacha.2006.07.018)</para>
+          <para>3. Arctic Water: arctic_water.shp:</para>
+          <para>National Snow and Ice Data Center, University of Colorado : http://nsidc.org/data/</para>
+          <para>4.  Lakes: lakes.shp:</para>
+          <para>Ingmar Nitze at Alfred-Wegener-Institut : https://www.awi.de/en/</para>
+        </description>
+      </methodStep>
+      <methodStep>
+        <description>
+          <para>Post-processing, continued.</para>
+          <para>A bounding box is created for each individual shapefile, with the dimensions equal to the smallest rectangle that contains all of the polygons in that shapefile. These are called "footprints", and they are required for deduplicating polygons that overlap in adjacent shapefiles. The footprint shapefiles are saved in a file hierarchy that exactly matches the file hierarchy of the detected ice-wedge polygon shapefiles.</para>
+          <para>Repository release that contains the script used for this post-processing step: https://github.com/PermafrostDiscoveryGateway/MAPLE_v3/releases/tag/untagged-68a661363da031f9beeb</para>
+          <para>Script used for this post-processing step: https://github.com/PermafrostDiscoveryGateway/MAPLE_v3/blob/main/split_footprint_arcgis_script.py</para>
+          <para>A date attribute, matching the date on which the underlying Maxar satellite image was taken, is added to the footprints, as this is required by the deduplication method to "rank" adjacent footprints that spatially overlap.</para>
+          <para>Script used for this post-processing step can be found in the data archive: add_date_attribute_footprints.py</para>
+        </description>
+      </methodStep>
+      <methodStep>
+        <description>
+          <para>Post-processing, continued.</para>
+          <para>The masked vector shapefiles are staged for subsequent steps in the PDG tiling pipeline, which includes:</para>
+          <para>1) simplifying and re-projecting the polygons to the coordinate reference system used by the desired two-dimensional Tile Matrix Set (TMS)</para>
+          <para>2) assigning area, centroid, and other properties to each polygon, such as duplicate flags if any proportion of the polygon falls within multiple tiles</para>
+          <para>3) saving the polygons to tiles in the specified TMS level</para>
+          <para>These steps convert the shapefiles into GeoPackages that contain vectors.</para>
+          <para>Package release for these post-processing steps: https://github.com/PermafrostDiscoveryGateway/viz-staging/releases/tag/0.9.0</para>
+          <para>Scripts for these post-processing steps can be found in this GitHub repository release: https://github.com/PermafrostDiscoveryGateway/viz-workflow/releases/tag/0.9.0</para>
+        </description>
+      </methodStep>
+      <methodStep>
+        <description>
+          <para>Post-processing, continued.</para>
+          <para>Next, these staged GeoPackages were rasterized into GeoTIFFs with a calculated statistic for the proportion that represents the area of one more more ice-wedge polygons that falls within a given cell/pixel, divided by the area of the cell/pixel.</para>
+          <para>These archived GeoTIFFs were configured with a default color palette and number of zoom levels, and the polygons were deduplicated at rasterization. If replicating this workflow, the user can customize the configuration for the processing pipeline to use a different color palette and deduplication strategy, such as deduplicating at the staging step rather than later in the pipeline during rasterization. The user can also customize the configuration to calculate additional statistics, and each statistic would be represented in a different band.</para>
+          <para>Package release for these post-processing steps: https://github.com/PermafrostDiscoveryGateway/viz-raster/releases/tag/0.9.0</para>
+          <para>Scripts for these post-processing steps can be found in this GitHub repository release: https://github.com/PermafrostDiscoveryGateway/viz-workflow/releases/tag/0.9.0</para>
+        </description>
+      </methodStep>
+      <methodStep>
+        <description>
+          <para>Lastly, the staged GeoPackages were converted into PNG images for visualization on the PDG Imagery Viewer, which is outside of the scope of this dataset. The PNG images are a way to visualize each calculated statistic in the GeoTIFFs as a data layer on the PDG Imagery Viewer. The PNG images are not useful for data analysis, so they are not publicly archived. Users will find that the GeoPackage and GeoTIFF file formats will be most useful for running scientific analyses and educational programs with this ice-wedge polygon data.</para>
+          <para>Package release for these post-processing steps: https://github.com/PermafrostDiscoveryGateway/viz-raster/releases/tag/0.9.0</para>
+          <para>Scripts for these post-processing steps can be found in this GitHub repository release: https://github.com/PermafrostDiscoveryGateway/viz-workflow/releases/tag/0.9.0</para>
+        </description>
+      </methodStep>
+      <sampling>
+        <studyExtent>
+          <description>
+            <para>The geographic area sampled in this dataset represents the region classified as "high ice" by Brown et al. 2002. The final product is masked for coastal oceans, glaciers, and surface water. Further additions to this dataset will include regions named by Brown et al. 2022 as "medium ice" and "low ice".</para>
+            <para>Brown, J., O. Ferrians, J. A. Heginbottom, and E. Melnikov. (2002). Circum-Arctic Map of Permafrost and Ground-Ice Conditions, Version 2 [Data Set]. Boulder, Colorado USA. National Snow and Ice Data Center. https://doi.org/10.7265/skbg-kf16. Date Accessed 12-08-2022.</para>
+          </description>
+        </studyExtent>
+        <samplingDescription>
+          <para>Sampling procedures include collecting satellite imagery via the MAXAR commercial satellite database.</para>
+        </samplingDescription>
+      </sampling>
+    </methods>
+    <project>
+      <title>COLLABORATIVE RESEARCH: Patterns, Dynamics, and Vulnerability of Arctic Polygonal Ecosystems: From Ice-Wedge Polygon to Pan-Arctic Landscapes</title>
+      <title>COLLABORATIVE RESEARCH: Patterns, Dynamics, and Vulnerability of Arctic Polygonal Ecosystems: From Ice-Wedge polygon to Pan-Arctic Landscapes</title>
+      <title>NNA Track 1: Collaborative Research: The Permafrost Discovery Gateway: Navigating the new Arctic tundra through Big Data, artificial intelligence, and cyberinfrastructure</title>
+      <personnel>
+        <individualName>
+          <givenName>Mikhail Z</givenName>
+          <surName>Kanevskiy</surName>
+        </individualName>
+        <role>coPrincipalInvestigator</role>
+      </personnel>
+      <personnel>
+        <individualName>
+          <givenName>Amber E</givenName>
+          <surName>Budden</surName>
+        </individualName>
+        <role>coPrincipalInvestigator</role>
+      </personnel>
+      <personnel>
+        <individualName>
+          <givenName>Aiman</givenName>
+          <surName>Soliman</surName>
+        </individualName>
+        <role>coPrincipalInvestigator</role>
+      </personnel>
+      <personnel>
+        <individualName>
+          <givenName>Michael Y</givenName>
+          <surName>Brubaker</surName>
+        </individualName>
+        <role>coPrincipalInvestigator</role>
+      </personnel>
+      <personnel>
+        <individualName>
+          <givenName>Benjamin M</givenName>
+          <surName>Jones</surName>
+        </individualName>
+        <role>coPrincipalInvestigator</role>
+      </personnel>
+      <personnel>
+        <individualName>
+          <givenName>Guido</givenName>
+          <surName>Grosse</surName>
+        </individualName>
+        <role>coPrincipalInvestigator</role>
+      </personnel>
+      <personnel>
+        <individualName>
+          <givenName>Chandi</givenName>
+          <surName>Witharana</surName>
+        </individualName>
+        <role>principalInvestigator</role>
+      </personnel>
+      <personnel>
+        <individualName>
+          <givenName>Howard E</givenName>
+          <surName>Epstein</surName>
+        </individualName>
+        <role>principalInvestigator</role>
+      </personnel>
+      <personnel>
+        <individualName>
+          <givenName>Anna</givenName>
+          <surName>Liljedahl</surName>
+        </individualName>
+        <role>principalInvestigator</role>
+      </personnel>
+      <personnel>
+        <individualName>
+          <givenName>Matthew B</givenName>
+          <surName>Jones</surName>
+        </individualName>
+        <role>principalInvestigator</role>
+      </personnel>
+      <personnel>
+        <individualName>
+          <givenName>Kenton</givenName>
+          <surName>McHenry</surName>
+        </individualName>
+        <role>principalInvestigator</role>
+      </personnel>
+      <award>
+        <funderName>National Science Foundation</funderName>
+        <funderIdentifier>https://doi.org/10.13039/100000001</funderIdentifier>
+        <awardNumber>1720875</awardNumber>
+        <title>COLLABORATIVE RESEARCH: Patterns, Dynamics, and Vulnerability of Arctic Polygonal Ecosystems: From Ice-Wedge Polygon to Pan-Arctic Landscapes</title>
+        <awardUrl>https://www.nsf.gov/awardsearch/showAward?AWD_ID=1720875</awardUrl>
+      </award>
+      <award>
+        <funderName>National Science Foundation</funderName>
+        <funderIdentifier>https://doi.org/10.13039/100000001</funderIdentifier>
+        <awardNumber>1721030</awardNumber>
+        <title>COLLABORATIVE RESEARCH: Patterns, Dynamics, and Vulnerability of Arctic Polygonal Ecosystems: From Ice-Wedge polygon to Pan-Arctic Landscapes</title>
+        <awardUrl>https://www.nsf.gov/awardsearch/showAward?AWD_ID=1721030</awardUrl>
+      </award>
+      <award>
+        <funderName>National Science Foundation</funderName>
+        <funderIdentifier>https://doi.org/10.13039/100000001</funderIdentifier>
+        <awardNumber>1722572</awardNumber>
+        <title>COLLABORATIVE RESEARCH: Patterns, Dynamics, and Vulnerability of Arctic Polygonal Ecosystems: From Ice-Wedge Polygon to Pan-Arctic Landscapes</title>
+        <awardUrl>https://www.nsf.gov/awardsearch/showAward?AWD_ID=1722572</awardUrl>
+      </award>
+      <award>
+        <funderName>National Science Foundation</funderName>
+        <funderIdentifier>https://doi.org/10.13039/100000001</funderIdentifier>
+        <awardNumber>1927720</awardNumber>
+        <title>NNA Track 1: Collaborative Research: The Permafrost Discovery Gateway: Navigating the new Arctic tundra through Big Data, artificial intelligence, and cyberinfrastructure</title>
+        <awardUrl>https://www.nsf.gov/awardsearch/showAward?AWD_ID=1927720</awardUrl>
+      </award>
+      <award>
+        <funderName>National Science Foundation</funderName>
+        <funderIdentifier>https://doi.org/10.13039/100000001</funderIdentifier>
+        <awardNumber>1927723</awardNumber>
+        <title>NNA Track 1: Collaborative Research: The Permafrost Discovery Gateway: Navigating the new Arctic tundra through Big Data, artificial intelligence, and cyberinfrastructure</title>
+        <awardUrl>https://www.nsf.gov/awardsearch/showAward?AWD_ID=1927723</awardUrl>
+      </award>
+      <award>
+        <funderName>National Science Foundation</funderName>
+        <funderIdentifier>https://doi.org/10.13039/100000001</funderIdentifier>
+        <awardNumber>1927729</awardNumber>
+        <title>NNA Track 1: Collaborative Research: The Permafrost Discovery Gateway: Navigating the new Arctic tundra through Big Data, artificial intelligence, and cyberinfrastructure</title>
+        <awardUrl>https://www.nsf.gov/awardsearch/showAward?AWD_ID=1927729</awardUrl>
+      </award>
+      <award>
+        <funderName>National Science Foundation</funderName>
+        <funderIdentifier>https://doi.org/10.13039/100000001</funderIdentifier>
+        <awardNumber>1927872</awardNumber>
+        <title>NNA Track 1: Collaborative Research: The Permafrost Discovery Gateway: Navigating the new Arctic tundra through Big Data, artificial intelligence, and cyberinfrastructure</title>
+        <awardUrl>https://www.nsf.gov/awardsearch/showAward?AWD_ID=1927872</awardUrl>
+      </award>
+      <award>
+        <funderName>National Science Foundation</funderName>
+        <funderIdentifier>https://doi.org/10.13039/100000001</funderIdentifier>
+        <awardNumber>2052107</awardNumber>
+        <title>NNA Track 1: Collaborative Research: The Permafrost Discovery Gateway: Navigating the new Arctic tundra through Big Data, artificial intelligence, and cyberinfrastructure</title>
+        <awardUrl>https://www.nsf.gov/awardsearch/showAward?AWD_ID=2052107</awardUrl>
+      </award>
+    </project>
+    <spatialRaster id="urn-uuid-4cbb50f2-1831-45be-afa7-b2a9cf9e8f0a" system="https://tools.ietf.org/html/rfc4122">
+      <entityName>3362.tif</entityName>
+      <entityDescription>Example metadata for PDG raster files. All raster files have the same attributes and naming structure. Each raster represents one tile in the Tile Matrix Set WorldCRS1984. The name of the raster file represent the y-index, or TileRow, component of the hierarchical directory structure for tiles.</entityDescription>
+      <physical>
+        <objectName>3362.tif</objectName>
+        <dataFormat>
+          <externallyDefinedFormat>
+            <formatName>image/geotiff</formatName>
+          </externallyDefinedFormat>
+        </dataFormat>
+      </physical>
+      <attributeList>
+        <attribute id="ae57e7b1-08f8-499c-b2a2-73b45eee7963">
+          <attributeName>iwp_coverage</attributeName>
+          <attributeDefinition>A proportion that represents the area of one or more ice wedge polygons that falls within a given cell/pixel, divided by the area of the cell/pixel. (Only available if weight_by is 'area')</attributeDefinition>
+          <measurementScale>
+            <ratio>
+              <unit>
+                <standardUnit>dimensionless</standardUnit>
+              </unit>
+              <numericDomain>
+                <numberType>real</numberType>
+              </numericDomain>
+            </ratio>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="Proportion Measurement Type">http://purl.dataone.org/odo/ECSO_00001102</valueURI>
+          </annotation>
+        </attribute>
+      </attributeList>
+      <spatialReference>
+        <horizCoordSysName>GCS_WGS_1984</horizCoordSysName>
+      </spatialReference>
+      <horizontalAccuracy>
+        <accuracyReport>unknown</accuracyReport>
+      </horizontalAccuracy>
+      <verticalAccuracy>
+        <accuracyReport>unknown</accuracyReport>
+      </verticalAccuracy>
+      <cellSizeXDirection>0</cellSizeXDirection>
+      <cellSizeYDirection>0</cellSizeYDirection>
+      <numberOfBands>1</numberOfBands>
+      <rasterOrigin>Upper Left</rasterOrigin>
+      <rows>256</rows>
+      <columns>256</columns>
+      <verticals>1</verticals>
+      <cellGeometry>pixel</cellGeometry>
+    </spatialRaster>
+    <spatialVector id="urn-uuid-8f34d081-2422-4e45-9144-635f8a277db8" scope="document" system="https://tools.ietf.org/html/rfc4122">
+      <entityName>GE01_20110826213903_10504100013F3800_11AUG26213903_M1BS_054019163020_01_P001_u16rf3413_pansh.shp</entityName>
+      <entityDescription>Example metadata for PDG shapefiles. All shapefiles have the same attributes and naming structure.
+The filename structure is as follows: [Sensor]_ [Acquisition time stamp]_ [Catalog ID]_ [Original timestamp]_ [Image type(P: panchromatic, M: multispectra][DG product type (1b: standard, 2A: georectified)][Original Image ID].shp.
+For a more in-depth look at the naming convention, please review the 'PGC_Commercial_Satellite_Imagery_Documentation.pdf' found within this dataset.</entityDescription>
+      <physical>
+        <objectName>GE01_20110826213903_10504100013F3800_11AUG26213903_M1BS_054019163020_01_P001_u16rf3413_pansh.shp</objectName>
+        <dataFormat>
+          <externallyDefinedFormat>
+            <formatName>application/vnd.shp+zip</formatName>
+          </externallyDefinedFormat>
+        </dataFormat>
+      </physical>
+      <attributeList>
+        <attribute id="entity_shp_att_class">
+          <attributeName>Class</attributeName>
+          <attributeLabel>Class</attributeLabel>
+          <attributeDefinition>satellite class identifier code</attributeDefinition>
+          <measurementScale>
+            <nominal>
+              <nonNumericDomain>
+                <enumeratedDomain>
+                  <codeDefinition>
+                    <code>2</code>
+                    <definition>satellite class 2</definition>
+                  </codeDefinition>
+                  <codeDefinition>
+                    <code>1</code>
+                    <definition>satellite class 1</definition>
+                  </codeDefinition>
+                </enumeratedDomain>
+              </nonNumericDomain>
+            </nominal>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="Identity">http://purl.dataone.org/odo/ECSO_00001157</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_shp_att_sensor">
+          <attributeName>Sensor</attributeName>
+          <attributeLabel>Sensor</attributeLabel>
+          <attributeDefinition>satellite sensor identifier code</attributeDefinition>
+          <measurementScale>
+            <nominal>
+              <nonNumericDomain>
+                <enumeratedDomain>
+                  <codeDefinition>
+                    <code>GE01</code>
+                    <definition>satellite sensor GE01</definition>
+                  </codeDefinition>
+                </enumeratedDomain>
+              </nonNumericDomain>
+            </nominal>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="sensor identifier">http://purl.dataone.org/odo/ECSO_00002477</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_shp_att_date">
+          <attributeName>Date</attributeName>
+          <attributeLabel>Date</attributeLabel>
+          <attributeDefinition>day of data collection</attributeDefinition>
+          <measurementScale>
+            <dateTime>
+              <formatString>YYYYMMDD</formatString>
+            </dateTime>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="date">http://purl.dataone.org/odo/ECSO_00002051</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_shp_att_time">
+          <attributeName>Time</attributeName>
+          <attributeLabel>Time</attributeLabel>
+          <attributeDefinition>time of data collection</attributeDefinition>
+          <measurementScale>
+            <dateTime>
+              <formatString>HHMMSS</formatString>
+            </dateTime>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="time of measurement">http://purl.dataone.org/odo/ECSO_00002040</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_shp_att_image">
+          <attributeName>Image</attributeName>
+          <attributeLabel>Image</attributeLabel>
+          <attributeDefinition>image in which polygon is found</attributeDefinition>
+          <measurementScale>
+            <nominal>
+              <nonNumericDomain>
+                <textDomain>
+                  <definition>image in which polygon is found</definition>
+                </textDomain>
+              </nonNumericDomain>
+            </nominal>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="file name">http://purl.dataone.org/odo/ECSO_00002763</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_shp_att_area">
+          <attributeName>Area</attributeName>
+          <attributeLabel>Area</attributeLabel>
+          <attributeDefinition>total area of polygon</attributeDefinition>
+          <measurementScale>
+            <ratio>
+              <unit>
+                <standardUnit>meterSquared</standardUnit>
+              </unit>
+              <numericDomain>
+                <numberType>real</numberType>
+              </numericDomain>
+            </ratio>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="Area Measurement Type">http://purl.dataone.org/odo/ECSO_00001117</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_shp_att_centroidx">
+          <attributeName>CentroidX</attributeName>
+          <attributeLabel>CentroidX</attributeLabel>
+          <attributeDefinition>x-coordinate of polygon centroid</attributeDefinition>
+          <measurementScale>
+            <ratio>
+              <unit>
+                <standardUnit>meter</standardUnit>
+              </unit>
+              <numericDomain>
+                <numberType>real</numberType>
+              </numericDomain>
+            </ratio>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="geographic position measurement type">http://purl.dataone.org/odo/ECSO_00002114</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_shp_att_centroidy">
+          <attributeName>CentroidY</attributeName>
+          <attributeLabel>CentroidY</attributeLabel>
+          <attributeDefinition>y-coordinate of polygon centroid</attributeDefinition>
+          <measurementScale>
+            <ratio>
+              <unit>
+                <standardUnit>meter</standardUnit>
+              </unit>
+              <numericDomain>
+                <numberType>real</numberType>
+              </numericDomain>
+            </ratio>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="geographic position measurement type">http://purl.dataone.org/odo/ECSO_00002114</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_shp_att_perimeter">
+          <attributeName>Perimeter</attributeName>
+          <attributeLabel>Perimeter</attributeLabel>
+          <attributeDefinition>total perimeter of polygon</attributeDefinition>
+          <measurementScale>
+            <ratio>
+              <unit>
+                <standardUnit>meter</standardUnit>
+              </unit>
+              <numericDomain>
+                <numberType>real</numberType>
+              </numericDomain>
+            </ratio>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="total distance">http://purl.dataone.org/odo/ECSO_00001711</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_shp_att_length">
+          <attributeName>Length</attributeName>
+          <attributeLabel>Length</attributeLabel>
+          <attributeDefinition>length of polygon</attributeDefinition>
+          <measurementScale>
+            <ratio>
+              <unit>
+                <standardUnit>meter</standardUnit>
+              </unit>
+              <numericDomain>
+                <numberType>real</numberType>
+              </numericDomain>
+            </ratio>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="Length">http://purl.dataone.org/odo/ECSO_00001253</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_shp_att_width">
+          <attributeName>Width</attributeName>
+          <attributeLabel>Width</attributeLabel>
+          <attributeDefinition>width of polygon</attributeDefinition>
+          <measurementScale>
+            <ratio>
+              <unit>
+                <standardUnit>meter</standardUnit>
+              </unit>
+              <numericDomain>
+                <numberType>real</numberType>
+              </numericDomain>
+            </ratio>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="Width">http://purl.dataone.org/odo/ECSO_00001254</valueURI>
+          </annotation>
+        </attribute>
+      </attributeList>
+      <geometry>Polygon</geometry>
+      <spatialReference>
+        <horizCoordSysName>GCS_WGS_1984</horizCoordSysName>
+      </spatialReference>
+    </spatialVector>
+    <spatialVector id="urn-uuid-9d408645-7c2f-4825-8133-187fa999e157" scope="document" system="https://tools.ietf.org/html/rfc4122">
+      <entityName>3362.gpkg</entityName>
+      <entityDescription>Example metadata for PDG GeoPackage files. All GeoPackages have the same attributes and naming structure. Each GeoPackage represents one tile in the Tile Matrix Set WorldCRS1984. The name of the GeoPackage file represents the y-index, or TileRow, component of the hierarchical directory structure for tiles.</entityDescription>
+      <physical>
+        <objectName>3362.gpkg</objectName>
+        <dataFormat>
+          <externallyDefinedFormat>
+            <formatName>application/geopackage+sqlite3</formatName>
+          </externallyDefinedFormat>
+        </dataFormat>
+      </physical>
+      <attributeList>
+        <attribute id="entity_gpkg_attribute_class_1">
+          <attributeName>Class</attributeName>
+          <attributeLabel>Class</attributeLabel>
+          <attributeDefinition>satellite class identifier code</attributeDefinition>
+          <measurementScale>
+            <nominal>
+              <nonNumericDomain>
+                <enumeratedDomain>
+                  <codeDefinition>
+                    <code>2</code>
+                    <definition>satellite class 2</definition>
+                  </codeDefinition>
+                  <codeDefinition>
+                    <code>1</code>
+                    <definition>satellite class 1</definition>
+                  </codeDefinition>
+                </enumeratedDomain>
+              </nonNumericDomain>
+            </nominal>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="Identity">http://purl.dataone.org/odo/ECSO_00001157</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_gpkg_attribute_sensor_1">
+          <attributeName>Sensor</attributeName>
+          <attributeLabel>Sensor</attributeLabel>
+          <attributeDefinition>satellite sensor identifier code</attributeDefinition>
+          <measurementScale>
+            <nominal>
+              <nonNumericDomain>
+                <enumeratedDomain>
+                  <codeDefinition>
+                    <code>WV03</code>
+                    <definition>satellite sensor WV03</definition>
+                  </codeDefinition>
+                </enumeratedDomain>
+              </nonNumericDomain>
+            </nominal>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="sensor identifier">http://purl.dataone.org/odo/ECSO_00002477</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_gpkg_attribute_date_1">
+          <attributeName>Date</attributeName>
+          <attributeLabel>Date</attributeLabel>
+          <attributeDefinition>day of data collection</attributeDefinition>
+          <measurementScale>
+            <dateTime>
+              <formatString>YYYYMMDD</formatString>
+            </dateTime>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="date">http://purl.dataone.org/odo/ECSO_00002051</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_gpkg_attribute_time_1">
+          <attributeName>Time</attributeName>
+          <attributeLabel>Time</attributeLabel>
+          <attributeDefinition>time of data collection</attributeDefinition>
+          <measurementScale>
+            <dateTime>
+              <formatString>HHMMSS</formatString>
+            </dateTime>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="time of measurement">http://purl.dataone.org/odo/ECSO_00002040</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_gpkg_attribute_image_1">
+          <attributeName>Image</attributeName>
+          <attributeLabel>Image</attributeLabel>
+          <attributeDefinition>image in which polygon is found</attributeDefinition>
+          <measurementScale>
+            <nominal>
+              <nonNumericDomain>
+                <textDomain>
+                  <definition>image in which polygon is found</definition>
+                </textDomain>
+              </nonNumericDomain>
+            </nominal>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="file name">http://purl.dataone.org/odo/ECSO_00002763</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_gpkg_attribute_area_1">
+          <attributeName>Area</attributeName>
+          <attributeLabel>Area</attributeLabel>
+          <attributeDefinition>total area of polygon</attributeDefinition>
+          <measurementScale>
+            <ratio>
+              <unit>
+                <standardUnit>meterSquared</standardUnit>
+              </unit>
+              <numericDomain>
+                <numberType>real</numberType>
+              </numericDomain>
+            </ratio>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="Area Measurement Type">http://purl.dataone.org/odo/ECSO_00001117</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_gpkg_attribute_centroid_x_1">
+          <attributeName>CentroidX</attributeName>
+          <attributeLabel>CentroidX</attributeLabel>
+          <attributeDefinition>x-coordinate of polygon centroid</attributeDefinition>
+          <measurementScale>
+            <ratio>
+              <unit>
+                <standardUnit>meter</standardUnit>
+              </unit>
+              <numericDomain>
+                <numberType>real</numberType>
+              </numericDomain>
+            </ratio>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="geographic position measurement type">http://purl.dataone.org/odo/ECSO_00002114</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_gpkg_attribute_centroid_y_1">
+          <attributeName>CentroidY</attributeName>
+          <attributeLabel>CentroidY</attributeLabel>
+          <attributeDefinition>y-coordinate of polygon centroid</attributeDefinition>
+          <measurementScale>
+            <ratio>
+              <unit>
+                <standardUnit>meter</standardUnit>
+              </unit>
+              <numericDomain>
+                <numberType>real</numberType>
+              </numericDomain>
+            </ratio>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="geographic position measurement type">http://purl.dataone.org/odo/ECSO_00002114</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_gpkg_attribute_perimeter_1">
+          <attributeName>Perimeter</attributeName>
+          <attributeLabel>Perimeter</attributeLabel>
+          <attributeDefinition>total perimeter of polygon</attributeDefinition>
+          <measurementScale>
+            <ratio>
+              <unit>
+                <standardUnit>meter</standardUnit>
+              </unit>
+              <numericDomain>
+                <numberType>real</numberType>
+              </numericDomain>
+            </ratio>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="total distance">http://purl.dataone.org/odo/ECSO_00001711</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_gpkg_attribute_length_1">
+          <attributeName>Length</attributeName>
+          <attributeLabel>Length</attributeLabel>
+          <attributeDefinition>length of polygon along the major axis</attributeDefinition>
+          <measurementScale>
+            <ratio>
+              <unit>
+                <standardUnit>meter</standardUnit>
+              </unit>
+              <numericDomain>
+                <numberType>real</numberType>
+              </numericDomain>
+            </ratio>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="Length">http://purl.dataone.org/odo/ECSO_00001253</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_gpkg_attribute_width_1">
+          <attributeName>Width</attributeName>
+          <attributeLabel>Width</attributeLabel>
+          <attributeDefinition>width of polygon along the minor axis</attributeDefinition>
+          <measurementScale>
+            <ratio>
+              <unit>
+                <standardUnit>meter</standardUnit>
+              </unit>
+              <numericDomain>
+                <numberType>real</numberType>
+              </numericDomain>
+            </ratio>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="Width">http://purl.dataone.org/odo/ECSO_00001254</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_gpkg_attribute_staging_area_1">
+          <attributeName>staging_area</attributeName>
+          <attributeLabel>staging_area</attributeLabel>
+          <attributeDefinition>calculated area of the polygon</attributeDefinition>
+          <measurementScale>
+            <ratio>
+              <unit>
+                <standardUnit>meterSquared</standardUnit>
+              </unit>
+              <numericDomain>
+                <numberType>real</numberType>
+              </numericDomain>
+            </ratio>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="Area Measurement Type">http://purl.dataone.org/odo/ECSO_00001117</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_gpkg_attribute_staging_centroid_x_1">
+          <attributeName>staging_centroid_x</attributeName>
+          <attributeLabel>staging_centroid_x</attributeLabel>
+          <attributeDefinition>x-coordinate of the centroid of the polygon</attributeDefinition>
+          <measurementScale>
+            <ratio>
+              <unit>
+                <standardUnit>meter</standardUnit>
+              </unit>
+              <numericDomain>
+                <numberType>real</numberType>
+              </numericDomain>
+            </ratio>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="geographic position measurement type">http://purl.dataone.org/odo/ECSO_00002114</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_gpkg_attribute_staging_centroid_y_1">
+          <attributeName>staging_centroid_y</attributeName>
+          <attributeLabel>staging_centroid_y</attributeLabel>
+          <attributeDefinition>y-coordinate of the centroid of the polygon</attributeDefinition>
+          <measurementScale>
+            <ratio>
+              <unit>
+                <standardUnit>meter</standardUnit>
+              </unit>
+              <numericDomain>
+                <numberType>real</numberType>
+              </numericDomain>
+            </ratio>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="geographic position measurement type">http://purl.dataone.org/odo/ECSO_00002114</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_gpkg_attribute_staging_file_name_1">
+          <attributeName>staging_filename</attributeName>
+          <attributeLabel>staging_filename</attributeLabel>
+          <attributeDefinition>filename from which the polygon orignated</attributeDefinition>
+          <measurementScale>
+            <nominal>
+              <nonNumericDomain>
+                <textDomain>
+                  <definition>filename from which the polygon orignated</definition>
+                </textDomain>
+              </nonNumericDomain>
+            </nominal>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="file name">http://purl.dataone.org/odo/ECSO_00002763</valueURI>
+          </annotation>
+        </attribute>
+        <attribute id="entity_gpkg_attribute_staging_identifier_1">
+          <attributeName>staging_identifier</attributeName>
+          <attributeLabel>staging_identifier</attributeLabel>
+          <attributeDefinition>unique identifier for the polygon</attributeDefinition>
+          <measurementScale>
+            <nominal>
+              <nonNumericDomain>
+                <textDomain>
+                  <definition>unique identifier for the polygon</definition>
+                </textDomain>
+              </nonNumericDomain>
+            </nominal>
+          </measurementScale>
+          <annotation>
+            <propertyURI label="contains measurements of type">http://ecoinformatics.org/oboe/oboe.1.2/oboe-core.owl#containsMeasurementsOfType</propertyURI>
+            <valueURI label="Identity">http://purl.dataone.org/odo/ECSO_00001157</valueURI>
+          </annotation>
+        </attribute>
+        <attribute>
+          <attributeName>staging_centroid_tile</attributeName>
+          <attributeLabel>staging_centroid_tile</attributeLabel>
+          <attributeDefinition>indicates which tile the polygon's centroid falls within, which can only be one tile, if the polygon's centroid falls on a tile boundary, the polygon is added to the southern/eastern tile) </attributeDefinition>
+          <measurementScale>
+            <nominal>
+              <nonNumericDomain>
+                <textDomain>
+                  <definition>indicates which tile the polygon's centroid falls within, which can only be one tile, if the polygon's centroid falls on a tile boundary, the polygon is added to the southern/eastern tile) </definition>
+                </textDomain>
+              </nonNumericDomain>
+            </nominal>
+          </measurementScale>
+        </attribute>
+        <attribute>
+          <attributeName>staging_tile</attributeName>
+          <attributeLabel>staging_tile</attributeLabel>
+          <attributeDefinition>indicates which tile the polygon belongs to, meaning that the polygon intersected the tile at least partially</attributeDefinition>
+          <measurementScale>
+            <nominal>
+              <nonNumericDomain>
+                <textDomain>
+                  <definition>indicates which tile the polygon belongs to, meaning that the polygon intersected the tile at least partially</definition>
+                </textDomain>
+              </nonNumericDomain>
+            </nominal>
+          </measurementScale>
+        </attribute>
+        <attribute>
+          <attributeName>staging_centroid_within_tile</attributeName>
+          <attributeLabel>staging_centroid_within_tile</attributeLabel>
+          <attributeDefinition>boolean, true when polygon's centroid is within the same tile as the output file, false when polygon's centroid is not within the same tile as the output file</attributeDefinition>
+          <measurementScale>
+            <nominal>
+              <nonNumericDomain>
+                <enumeratedDomain>
+                  <codeDefinition>
+                    <code>TRUE</code>
+                    <definition>polygon's centroid is within the same tile as the output file</definition>
+                  </codeDefinition>
+                  <codeDefinition>
+                    <code>FALSE</code>
+                    <definition>polygon's centroid is not within the same tile as the output file</definition>
+                  </codeDefinition>
+                </enumeratedDomain>
+              </nonNumericDomain>
+            </nominal>
+          </measurementScale>
+        </attribute>
+        <attribute id="7WpUkPSKmcKT4mLEq6XeVGhb6APzPV">
+          <attributeName>staging_duplicated</attributeName>
+          <attributeLabel>boolean duplicate label</attributeLabel>
+          <attributeDefinition>Boolean label that identifies a polygon as a duplicate or not, based on the criteria outline in the footprint deduplication method during the tile staging step.</attributeDefinition>
+          <measurementScale>
+            <nominal>
+              <nonNumericDomain>
+                <enumeratedDomain>
+                  <codeDefinition>
+                    <code>False</code>
+                    <definition>not a duplicate polygon</definition>
+                  </codeDefinition>
+                  <codeDefinition>
+                    <code>True</code>
+                    <definition>a duplicate polygon</definition>
+                  </codeDefinition>
+                </enumeratedDomain>
+              </nonNumericDomain>
+            </nominal>
+          </measurementScale>
+        </attribute>
+      </attributeList>
+      <geometry>Polygon</geometry>
+      <spatialReference>
+        <horizCoordSysName>GCS_WGS_1984</horizCoordSysName>
+      </spatialReference>
+    </spatialVector>
+    <otherEntity id="urn-uuid-d049004d-3443-4a60-bd39-fcec2b27707a">
+      <entityName>PGC_Commercial_Satellite_Imagery_Documentation.pdf</entityName>
+      <entityDescription>This file contains information necessary for understanding the naming structure of the shapefiles in this dataset. This document was produced by the University of Minnesota's Polar Geospatial Center. This PDF was originally downloaded from their webpage detailing this documentation guide. This page can be found here: https://www.pgc.umn.edu/guides/delivery-docs/pgc-commercial-satellite-imagery-documentation/</entityDescription>
+      <physical>
+        <objectName>PGC_Commercial_Satellite_Imagery_Documentation.pdf</objectName>
+        <size unit="bytes">71963</size>
+        <authentication method="MD5">50042c35a9681985c9b54709892592cb</authentication>
+        <dataFormat>
+          <externallyDefinedFormat>
+            <formatName>application/pdf</formatName>
+          </externallyDefinedFormat>
+        </dataFormat>
+        <distribution>
+          <online>
+            <url function="download">https://cn.dataone.org/cn/v2/resolve/urn:uuid:d049004d-3443-4a60-bd39-fcec2b27707a</url>
+          </online>
+        </distribution>
+      </physical>
+      <entityType>application/pdf</entityType>
+    </otherEntity>
+    <otherEntity id="urn-uuid-2d0a578a-4778-4a5f-9ae2-f68dcd0f618f" system="https://tools.ietf.org/html/rfc4122">
+      <entityName>add_date_attribute_footprints.py</entityName>
+      <entityDescription>Adds date attribute to ice wedge polygon footprints (the extent / bounding box of each ice wedge polygon shapefile). This attribute is necessary to deduplicate the ice wedge polygons and avoid over-estimation of polygon count and coverage.</entityDescription>
+      <physical>
+        <objectName>add_date_attribute_footprints.py</objectName>
+        <size unit="bytes">1858</size>
+        <authentication method="SHA-256">bc64bcab99cde35566f8b5125fde66f7ca4a2ba5e1589a5d657ef3ae1f652ed3</authentication>
+        <dataFormat>
+          <externallyDefinedFormat>
+            <formatName>text/x-python-script</formatName>
+          </externallyDefinedFormat>
+        </dataFormat>
+        <distribution>
+          <online>
+            <url function="download">https://cn.dataone.org/cn/v2/resolve/urn:uuid:2d0a578a-4778-4a5f-9ae2-f68dcd0f618f</url>
+          </online>
+        </distribution>
+      </physical>
+      <entityType>text/x-python-script</entityType>
+    </otherEntity>
+    <otherEntity id="urn-uuid-a4524022-57e9-4159-abe5-a7fd4366d037">
+      <entityName>Ice_Wedge_Polygon_Pipeline.png</entityName>
+      <entityDescription>This image depicts the image processing pipeline for ice-wedge polygons. Satellite images were obtained, and run through the "MAPLE" model outlined in the methods. MAPLE was used to identify ice-wedge polygons, and output shapefiles.  
+
+The polygons in the shapefiles are represented in GeoPackages that follow a Tile Matrix Set hierarchy. A boolean attribute is added to each GeoPackage to identify each polygon as a duplicate or not. 
+
+These GeoPackages are then rasterized and the duplicates are removed. Importantly, the shapefiles, GeoPackages, and rasters all represent the same information in different formats.</entityDescription>
+      <physical>
+        <objectName>Ice_Wedge_Polygon_Pipeline.png</objectName>
+        <size unit="bytes">140175</size>
+        <authentication method="MD5">03025c4861ba947ad4dd9e24e6e79f67</authentication>
+        <dataFormat>
+          <externallyDefinedFormat>
+            <formatName>image/png</formatName>
+          </externallyDefinedFormat>
+        </dataFormat>
+        <distribution>
+          <online>
+            <url function="download">https://cn.dataone.org/cn/v2/resolve/urn:uuid:a4524022-57e9-4159-abe5-a7fd4366d037</url>
+          </online>
+        </distribution>
+      </physical>
+      <entityType>image/png</entityType>
+    </otherEntity>
+  </dataset>
+</eml:eml>
