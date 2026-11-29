@@ -50,6 +50,10 @@ MARS_RADIUS_KM = 3389.5
 CRITERIA_IDS = ["geology", "topography", "caves", "temperature", "ice", "periglacial"]
 CHEM_ELEMENTS = ["cl", "fe", "h2o", "k", "si", "th"]
 ALL_LAYERS = ["grs", "caves", "gullies", "mola", "mcs"]
+# which UI criteria each layer produces (used to keep the others when only some layers are rebuilt)
+LAYER_CRITERIA = {"grs": ["geology", "ice"], "caves": ["caves"], "gullies": ["periglacial"],
+                  "mola": ["topography"], "mcs": ["temperature"]}
+REGIONAL_LAYERS = {"mola", "mcs"}  # layers that --bbox restricts
 
 
 # ---------------------------------------------------------------- grid helpers
@@ -298,6 +302,8 @@ def main(argv=None):
                     help="with --fetch, delete each downloaded tile/day after it has been reduced")
     ap.add_argument("--bbox", type=float, nargs=4, metavar=("MINLAT", "MAXLAT", "WLON", "ELON"),
                     help="limit MOLA and MCS to this region (degrees east), e.g. --bbox -10 30 60 100")
+    ap.add_argument("--fresh", action="store_true",
+                    help="ignore the existing output file instead of keeping criteria this run did not rebuild")
     ap.add_argument("--mcs-my", type=int, default=33, help="Mars year to sample for MCS (default 33)")
     ap.add_argument("--mcs-samples", type=int, default=24, help="MCS days to sample through that year (default 24)")
     ap.add_argument("--mcs-dates", nargs="+", metavar="YYYY-MM-DD",
@@ -322,13 +328,39 @@ def main(argv=None):
             skipped.append(name)
             log(f"[{name}] skipped: {e}")
 
+    # A partial run must not wipe the grid: criteria whose layer was not built this run are
+    # carried over from the existing file, and with --bbox so are cells outside the region.
+    old = None
+    if not args.fresh and os.path.exists(args.out):
+        try:
+            with open(args.out) as f:
+                o = json.load(f)
+            if (o.get("step_deg") == args.step and len(o.get("points", [])) == nlat * nlon
+                    and o.get("columns") == ["lat", "lon"] + CRITERIA_IDS):
+                old = o
+        except (ValueError, OSError):
+            old = None
+    produced = {k for name in built for k in LAYER_CRITERIA[name]}
+    regional = {k for name in built if name in REGIONAL_LAYERS for k in LAYER_CRITERIA[name]}
+    carried = sorted(set(CRITERIA_IDS) - produced) if old else []
+    if carried:
+        log(f"Kept existing values for: {', '.join(carried)} (layers not built this run; use --fresh to discard)")
+    if old and args.bbox and regional:
+        log(f"Kept existing values outside the bbox for: {', '.join(sorted(regional))}")
+
     points, filled = [], {k: 0 for k in CRITERIA_IDS}
     for idx, row in enumerate(raw):
         vals = ui_values(row)
         lat, lon = cell_center(idx, args.step, nlon)
-        for k in CRITERIA_IDS:
-            filled[k] += vals[k] is not None
-        points.append([lat, lon] + [sig(vals[k]) for k in CRITERIA_IDS])
+        merged = [sig(vals[k]) for k in CRITERIA_IDS]
+        if old:
+            prev = old["points"][idx][2:]
+            for j, k in enumerate(CRITERIA_IDS):
+                if k not in produced or (k in regional and args.bbox and not in_bbox(lat, lon, args.bbox)):
+                    merged[j] = prev[j]
+        for j, k in enumerate(CRITERIA_IDS):
+            filled[k] += merged[j] is not None
+        points.append([lat, lon] + merged)
 
     out = {
         "note": "Real data sampled on a regular Mars grid by tools/build_mars_grid.py. "
@@ -337,7 +369,7 @@ def main(argv=None):
         "step_deg": args.step,
         "nlat": nlat,
         "nlon": nlon,
-        "layers": built,
+        "layers": sorted(set(old.get("layers", [])) | set(built)) if old else built,
         "layers_skipped": skipped,
         "populated_cells": filled,
         "columns": ["lat", "lon"] + CRITERIA_IDS,

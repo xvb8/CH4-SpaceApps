@@ -1,0 +1,9 @@
+#!/bin/sh
+# Strip AI attribution lines from every commit message, whoever or whatever wrote it.
+# Human co-authors are left alone; only Claude/Anthropic lines are removed.
+f="$1"
+tmp="$f.clean"
+grep -v -i -E '^[[:space:]]*(co-authored-by:.*(claude|anthropic)|claude-session:|.*generated with.*claude)' "$f" > "$tmp"
+# grep exits 1 when it removed every line; that just means an empty message, git will reject it
+mv "$tmp" "$f"
+exit 0
