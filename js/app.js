@@ -37,6 +37,36 @@ const fmtLon = (lon) => `${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? "E" : "W"}`;
 const fmt = (x, d = 2) => (x == null || Number.isNaN(x) ? "–" : Number(x).toFixed(d));
 const normLon = (lon) => ((((lon + 180) % 360) + 360) % 360) - 180;
 
+// Mars profile values are raw measurements in each criterion's own unit (mineral
+// abundance, metres, kelvin...), not 0-1 scores, so a bar's length is the value's
+// position within that criterion's range across all Mars regions (anchored at 0).
+const marsRanges = new WeakMap();
+function marsRange(regions, id) {
+  let cache = marsRanges.get(regions);
+  if (!cache) marsRanges.set(regions, (cache = {}));
+  if (!cache[id]) {
+    const vs = regions.map((r) => r.values[id]).filter((v) => v != null && !Number.isNaN(v));
+    cache[id] = vs.length ? { lo: Math.min(0, ...vs), hi: Math.max(...vs) } : { lo: 0, hi: 0 };
+  }
+  return cache[id];
+}
+function barPercent(v, regions, id) {
+  if (v == null || Number.isNaN(v)) return 0;
+  const { lo, hi } = marsRange(regions, id);
+  if (hi <= lo) return 0;
+  return Math.min(100, Math.max(0, ((v - lo) / (hi - lo)) * 100));
+}
+// Readable for any magnitude: 250, 6.69, 0.0198, 1.7e-4.
+function fmtValue(v) {
+  if (v == null || Number.isNaN(v)) return "–";
+  const a = Math.abs(v);
+  if (a === 0) return "0";
+  if (a >= 100) return v.toFixed(0);
+  if (a >= 10) return v.toFixed(1);
+  if (a >= 0.01) return v.toFixed(2);
+  return v.toExponential(1);
+}
+
 let toastTimer;
 function toast(msg) {
   const el = $("#toast");
@@ -301,7 +331,7 @@ function setTarget(lat, lon, { fly = false } = {}) {
         const na = v == null;
         return `
         <div class="profile-row${na ? " is-na" : ""}" style="--cat:${categoryOf(c).color}">
-          <span>${esc(c.short)}</span><span class="bar"><i data-w="${(v ?? 0) * 100}"></i></span><span class="v">${fmt(v)}</span>
+          <span>${esc(c.short)}</span><span class="bar"><i data-w="${barPercent(v, state.data.marsRegions, c.id)}"></i></span><span class="v">${fmtValue(v)}</span>
         </div>`;
       }).join("")}
     </div>`;
