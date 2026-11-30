@@ -5,7 +5,7 @@
 //   data/mars_regions.json  { criteria, regions: [{ id, name, lat, lon, description, values: { <criterion>: <number|null> } }] }
 //
 // CSV columns in data/parsed/*_criteria.csv are raw sub-measurements (K, m, wt%, 0-1).
-// The UI's 6 criteria (js/criteria.js CRITERIA) need one aggregate per criterion in the
+// The UI's 8 criteria (js/criteria.js CRITERIA) need one aggregate per criterion in the
 // native units expected by the matching scoring rule (js/criteria.js RULES):
 //
 //   geology      basic         mean of chemical_composition_{cl,fe,h2o,k,si,th}  (wt%)
@@ -36,7 +36,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 // ---- UI criteria order (must match js/criteria.js CRITERIA_IDS) -------------
 const CRITERIA_IDS = [
   "geology", "topography", "caves",
-  "temperature", "ice", "periglacial",
+  "temperature", "aridity", "ice", "salts", "periglacial",
 ];
 
 // Chemistry elements that feed `geology`. Thorium is in ppm in the CSV, the
@@ -101,7 +101,9 @@ function rowToValues(row) {
     topography: num(row.elevation),
     caves,
     temperature: num(row.mean_temperature_k),
+    aridity: null, // not parsed yet (Mars: Mars Climate Database) -> n/a, skipped by the scorer
     ice: num(row.ice_consistency),
+    salts: null,   // not parsed yet (Mars: Mars Climate Database) -> n/a, skipped by the scorer
     periglacial: num(row.periglacial_landform_area),
   };
 }
