@@ -49,10 +49,10 @@ from parsers.geo import lon_180  # noqa: E402
 MARS_RADIUS_KM = 3389.5
 CRITERIA_IDS = ["geology", "topography", "caves", "temperature", "aridity", "ice", "salts", "periglacial"]
 CHEM_ELEMENTS = ["cl", "fe", "h2o", "k", "si", "th"]
-ALL_LAYERS = ["grs", "caves", "gullies", "mola", "mcs"]
+ALL_LAYERS = ["grs", "caves", "gullies", "mola", "mcs", "mcd"]
 # which UI criteria each layer produces (used to keep the others when only some layers are rebuilt)
 LAYER_CRITERIA = {"grs": ["geology", "ice"], "caves": ["caves"], "gullies": ["periglacial"],
-                  "mola": ["topography"], "mcs": ["temperature"]}
+                  "mola": ["topography"], "mcs": ["temperature"], "mcd": ["aridity", "salts"]}
 REGIONAL_LAYERS = {"mola", "mcs"}  # layers that --bbox restricts
 
 
@@ -295,6 +295,29 @@ def layer_mcs(raw, step, nlat, nlon, o):
             f"{used} cells with >= {o.min_profiles} profiles")
 
 
+def layer_mcd(raw, step, nlat, nlon, o):
+    """Aridity (water-vapour column) and salt deliquescence from Mars Climate Database snapshots in
+    data/real/mcd (fetch them with tools/mcd_snapshots.py). The MCD grid is coarse, so each cell takes
+    the nearest MCD point's value."""
+    from parsers import mcd as M
+    m = M.MCD()
+    if not m.used:
+        raise FileNotFoundError("no MCD snapshots in data/real/mcd (run tools/mcd_snapshots.py)")
+    if m.unknown:
+        log("  mcd: ignored columns: " + ", ".join(sorted(m.unknown)))
+    n = 0
+    for idx in range(len(raw)):
+        lat, lon = cell_center(idx, step, nlon)
+        v = m.at(lat, lon)
+        if v:
+            if v["aridity"] is not None:
+                raw[idx]["mcd_aridity"] = v["aridity"]
+            if v["salts"] is not None:
+                raw[idx]["mcd_salts"] = v["salts"]
+            n += 1
+    return f"MCD from {m.used} snapshot(s), {n} cells"
+
+
 # ------------------------------------------------------- row -> UI criterion value
 def ui_values(row):
     """Raw parser columns -> one value per UI criterion (mirrors tools/csv_to_ui_json.mjs)."""
@@ -311,9 +334,9 @@ def ui_values(row):
         "topography": c.get("elevation"),
         "caves": caves,
         "temperature": c.get("mean_temperature_k"),
-        "aridity": None,   # needs a Mars Climate Database parser (no layer yet) -> n/a
+        "aridity": row.get("mcd_aridity"),
         "ice": c.get("ice_consistency"),
-        "salts": None,     # needs a Mars Climate Database parser (no layer yet) -> n/a
+        "salts": row.get("mcd_salts"),
         "periglacial": c.get("periglacial_landform_area"),
     }
 
@@ -367,7 +390,7 @@ def main(argv=None):
         t0 = time.time()
         try:
             fn = {"grs": layer_grs, "caves": layer_caves, "gullies": layer_gullies,
-                  "mola": layer_mola, "mcs": layer_mcs}[name]
+                  "mola": layer_mola, "mcs": layer_mcs, "mcd": layer_mcd}[name]
             msg = fn(raw, args.step, nlat, nlon, args)
             built.append(name)
             log(f"[{name}] {msg} ({time.time() - t0:.1f}s)")
