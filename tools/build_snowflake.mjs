@@ -24,7 +24,8 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 
 // Modules swapped for the sandbox build.
 const SUBSTITUTE = { "js/globes.js": "js/canvas-globes.js", "js/photos.js": "js/photos-offline.js" };
-const DATA_FILES = ["data/earth_sites.json", "data/earth_grid.json", "data/mars_regions.json", "data/mars_grid.json", "data/earth_coastlines.json"];
+const DATA_FILES = ["data/earth_sites.json", "data/earth_grid.json", "data/mars_regions.json", "data/mars_grid.json", "data/earth_coastlines.json"]
+  .filter((p) => existsSync(join(ROOT, p)));   // optional files (the Earth grid) are embedded only when they exist
 const LOGO = "assets/ch4-logo.jpg";
 
 // ------------------------------------------------------------- mini bundler
@@ -85,7 +86,7 @@ const metadata = {
     { id: "how", title: "Three steps from Mars to Earth", producerNotes: "Static description of the scoring formula in js/scoring.js." },
     { id: "priorities", title: "Set your mission priorities", dataSources: [{ type: "file", path: "js/criteria.js" }], producerNotes: "Criteria and presets come from js/criteria.js." },
     { id: "target", title: "Choose a location on Mars", dataSources: [{ type: "file", path: "data/mars_regions.json" }], producerNotes: "Offline canvas Mars globe (js/canvas-globes.js) with a procedural texture." },
-    { id: "results", title: "Your closest Earth analogs", dataSources: [{ type: "file", path: "data/earth_sites.json" }, { type: "file", path: "data/earth_grid.json" }], producerNotes: "Scores computed client-side by js/scoring.js. The bundled data is DEMO placeholder values; rebuild with tools/build_snowflake.mjs after replacing data/." },
+    { id: "results", title: "Your closest Earth analogs", dataSources: DATA_FILES.filter((p) => p.includes("earth_")).filter((p) => !p.includes("coast")).map((path) => ({ type: "file", path })), producerNotes: "Scores computed client-side by js/scoring.js. Bundled data is the parsed real data in data/; rebuild with tools/build_snowflake.mjs after changing it." },
   ],
 };
 
