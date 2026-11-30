@@ -113,7 +113,18 @@ def _find_fmt(name, folder, roots):
     return None
 
 
-def iter_profiles(lbl, roots=(), missing=None):
+# Quality flags (meanings from MCS_DDR1.FMT). A profile is kept when every flag that exists
+# in the format file is in its allowed set. "standard" drops profiles with no usable surface
+# retrieval, bad pointing geometry and reduced-calibration limb staring; "strict" also drops
+# surface retrievals more than 30 deg from nadir; "off" keeps everything with a temperature.
+QUALITY_RULES = {
+    "standard": {"T_QUAL": {0, 1}, "SURF_QUAL": {0, 1, 2, 3}, "GQUAL": {0, 1, 2, 13}, "OBS_QUAL": {0, 2, 3, 4, 5, 6, 7, 10, 17}},
+    "strict": {"T_QUAL": {0, 1}, "SURF_QUAL": {0, 1}, "GQUAL": {0, 1, 2, 13}, "OBS_QUAL": {0, 2, 3, 4, 5, 6, 7, 10, 17}},
+    "off": {},
+}
+
+
+def iter_profiles(lbl, roots=(), missing=None, quality="standard"):
     """Yield (lat, lon, T_surf_K) for every usable profile in one DDR label's table.
 
     Reads one row at a time, so a table never has to be held in memory. If the label's
@@ -147,10 +158,14 @@ def iter_profiles(lbl, roots=(), missing=None):
         records = (data[i * size:(i + 1) * size].decode("latin-1") for i in range(-(-len(data) // size)))  # ceil: the last record may be short
     else:
         records = data.decode("latin-1").splitlines()
+    rules = {k: (cols[k], ok) for k, ok in QUALITY_RULES[quality].items() if k in cols}
     for rec in records:
         lat, lon, t = _field(rec, lat_c), _field(rec, lon_c), _field(rec, t_c)
-        if lat is not None and lon is not None and t is not None:
-            yield lat, lon, t
+        if lat is None or lon is None or t is None:
+            continue
+        if any((v := _field(rec, c)) is None or int(v) not in ok for c, ok in rules.values()):
+            continue
+        yield lat, lon, t
 
 
 class MCS:
