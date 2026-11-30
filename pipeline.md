@@ -17,7 +17,7 @@ Earth data shipped with the app:
 
 - [`data/earth_sites.json`](data/earth_sites.json:1) — ~30 named sites (Atacama,
   Death Valley, MDRS, ...), each with per-criterion values.
-- [`data/earth_grid.json`](data/earth_grid.json:1) — ~1900 cells at 2.5° step.
+- `data/earth_grid.json` — optional; not shipped until it can be built from real data. Without it the app ranks the named sites only.
 - [`data/mars_regions.json`](data/mars_regions.json:1) — ~20 Mars anchor regions.
 
 Site + grid rows use the 9-criterion schema defined in

@@ -422,15 +422,19 @@ function runAnalysis({ quiet = false } = {}) {
   // every grid cell — with the same weights. This matches analog_search.py
   // and decouples the ranking from the specific set of candidates.
   const target = state.target.profile;
-  const fw = frozenWeights(grid, target, state.importance, CRITERIA);
+  // With no Earth grid (none is built yet) the weights are frozen from the named sites instead.
+  const fw = frozenWeights(grid.length ? grid : sites, target, state.importance, CRITERIA);
   const scored = scoreLocationsWithWeights([...sites, ...grid], target, CRITERIA, fw.weights);
   const scoredSites = scored.filter((l) => l.kind === "site");
   // Pruned branch-and-bound search over the grid confirms the top grid analog
   // and reports how much work it saved; cheap on this dataset but the
   // diagnostic is useful and the code path is the same one documented in
   // analog_search.py.
-  if (!state.pyramid) state.pyramid = buildPyramid(grid, state.data.gridStep ?? 2.5, CRITERIA);
-  const searchRes = prunedSearch(grid, state.pyramid, target, fw.weights, CRITERIA, { topK: 5 });
+  let searchRes = { stats: null };
+  if (grid.length) {
+    if (!state.pyramid) state.pyramid = buildPyramid(grid, state.data.gridStep ?? 2.5, CRITERIA);
+    searchRes = prunedSearch(grid, state.pyramid, target, fw.weights, CRITERIA, { topK: 5 });
+  }
   const top = topN(scoredSites, 5);
   state.result = {
     scored, means: fw.means, spread: fw.spread, weights: fw.weights,
@@ -778,8 +782,8 @@ async function boot() {
   }
   $("#statCriteria").textContent = CRITERIA.length;
   $("#statSites").textContent = state.data.sites.length;
-  $("#statGrid").textContent = state.data.grid.length.toLocaleString("en-US");
-  $("#statStep").textContent = `${state.data.gridStep}° × ${state.data.gridStep}°`;
+  $("#statGrid").textContent = state.data.grid.length ? state.data.grid.length.toLocaleString("en-US") : "none";
+  $("#statStep").textContent = state.data.gridStep ? `${state.data.gridStep}° × ${state.data.gridStep}°` : "n/a";
   $("#statRegions").textContent = state.data.marsRegions.length;
 
   renderCriteria();
