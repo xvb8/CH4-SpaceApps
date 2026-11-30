@@ -47,7 +47,7 @@ sys.path.insert(0, ROOT)
 from parsers.geo import lon_180  # noqa: E402
 
 MARS_RADIUS_KM = 3389.5
-CRITERIA_IDS = ["geology", "topography", "caves", "temperature", "ice", "periglacial"]
+CRITERIA_IDS = ["geology", "topography", "caves", "temperature", "aridity", "ice", "salts", "periglacial"]
 CHEM_ELEMENTS = ["cl", "fe", "h2o", "k", "si", "th"]
 ALL_LAYERS = ["grs", "caves", "gullies", "mola", "mcs"]
 # which UI criteria each layer produces (used to keep the others when only some layers are rebuilt)
@@ -202,6 +202,13 @@ def layer_mola(raw, step, nlat, nlon, o):
     return f"MOLA from {done}/{len(groups)} tiles"
 
 
+def save_mcs_cache(path, bin_deg, quality, agg, seen, n_prof):
+    import json
+    with open(path, "w") as f:
+        json.dump({"bin_deg": bin_deg, "quality": quality, "profiles": n_prof, "tables": sorted(seen),
+                   "bins": {str(k): v for k, v in agg.items()}}, f, separators=(",", ":"))
+
+
 def layer_mcs(raw, step, nlat, nlon, o):
     """Surface temperature. MCS tables are indexed by time, not place, so the downloader
     samples days across a Mars year (every season, all six 4-hour tables of each day) and each
@@ -210,17 +217,38 @@ def layer_mcs(raw, step, nlat, nlon, o):
     grid cell takes its bin's value. Note MCS is sun-synchronous (~3 am / 3 pm), so the mean is
     the mean of those two local times, not a 24-hour mean."""
     from parsers import mcs as M
+    import json
     folder = M.DEFAULT_FOLDER
     bin_deg = max(step, o.mcs_bin_deg)
     b_lat, b_lon = axes(bin_deg)
+    # Per-bin statistics accumulate in a cache across runs, so fetching more days adds to the
+    # temperature instead of replacing it, and a default build reuses what was already fetched.
+    cache_path = os.path.join(ROOT, "data", "mcs_bins.json")
     agg, seen, missing, n_prof = {}, set(), [], 0
+    had_cache = False
+    if os.path.exists(cache_path) and not o.fresh:
+        try:
+            c = json.load(open(cache_path))
+            if c.get("bin_deg") == bin_deg and c.get("quality") == o.mcs_quality:
+                agg = {int(k): v for k, v in c["bins"].items()}
+                seen, n_prof, had_cache = set(c["tables"]), c["profiles"], True
+            else:
+                log(f"  mcs: cache was built with bin={c.get('bin_deg')} quality={c.get('quality')}; "
+                    f"starting a new one for bin={bin_deg:g} quality={o.mcs_quality}")
+        except (ValueError, KeyError):
+            pass
+    explicit = "mcs" in (o.layers_given or [])
+    if not had_cache and not o.fetch and not explicit:
+        raise FileNotFoundError("no MCS cache yet (data/mcs_bins.json); keeping existing temperature. "
+                                "Run once with --layers mcs --fetch to build it")
 
     def take(lbl):
         nonlocal n_prof
-        if lbl in seen:
+        key = os.path.basename(lbl)
+        if key in seen:
             return
-        seen.add(lbl)
-        for lat, lon, t in M.iter_profiles(lbl, [folder], missing):
+        seen.add(key)
+        for lat, lon, t in M.iter_profiles(lbl, [folder], missing, o.mcs_quality):
             a = agg.setdefault(cell_index(lat, lon, bin_deg, b_lat, b_lon), [0, 0.0, t, t])
             a[0] += 1
             a[1] += t
@@ -234,14 +262,18 @@ def layer_mcs(raw, step, nlat, nlon, o):
         mf = tools_module("mcs_fetch")
         days = ([__import__("datetime").date.fromisoformat(d) for d in o.mcs_dates]
                 if o.mcs_dates else mf.sample_dates(o.mcs_my, o.mcs_samples))
-        log(f"  mcs: fetching {len(days)} day(s) (~{len(days) * 36} MB in all, "
-            f"{'each deleted after use' if o.free_raw else 'kept on disk'})")
-        for day in days:
+        todo = [d for d in days if not any(f"{d:%Y%m%d}{h:02d}_DDR.LBL" in seen for h in mf.HOURS)]
+        log(f"  mcs: {len(days) - len(todo)} day(s) already in the cache; fetching {len(todo)} "
+            f"(~{len(todo) * 36} MB, {'each deleted after use' if o.free_raw else 'kept on disk'})")
+        for day in todo:
             for lbl in mf.fetch_day(day, folder):
                 take(str(lbl))
             if o.free_raw:
                 mf.remove_day(day, folder)
             log(f"  mcs: {day} done, {n_prof} profiles so far")
+            save_mcs_cache(cache_path, bin_deg, o.mcs_quality, agg, seen, n_prof)
+    if n_prof:
+        save_mcs_cache(cache_path, bin_deg, o.mcs_quality, agg, seen, n_prof)
     for name, why in missing[:3]:
         log(f"  mcs: skipped {name}: missing {', '.join(why)}")
     if len(missing) > 3:
@@ -279,9 +311,18 @@ def ui_values(row):
         "topography": c.get("elevation"),
         "caves": caves,
         "temperature": c.get("mean_temperature_k"),
+        "aridity": None,   # needs a Mars Climate Database parser (no layer yet) -> n/a
         "ice": c.get("ice_consistency"),
+        "salts": None,     # needs a Mars Climate Database parser (no layer yet) -> n/a
         "periglacial": c.get("periglacial_landform_area"),
     }
+
+
+def old_value(old, idx, criterion):
+    """A criterion's value from an existing grid file, looked up by column name (older files
+    may lack newer columns, which then read as missing)."""
+    cols = old.get("columns", [])
+    return old["points"][idx][cols.index(criterion)] if criterion in cols else None
 
 
 def sig(v, digits=5):
@@ -310,7 +351,13 @@ def main(argv=None):
                     help="fetch these specific MCS days instead of sampling a Mars year")
     ap.add_argument("--mcs-bin-deg", type=float, default=5.0,
                     help="MCS: bin size in degrees, at least the grid step (default 5)")
+    ap.add_argument("--mcs-quality", choices=sorted(__import__("parsers.mcs", fromlist=["x"]).QUALITY_RULES),
+                    default="standard",
+                    help="MCS retrieval-quality filter: standard (default), strict (surface views within 30 deg "
+                         "of nadir only) or off")
     args = ap.parse_args(argv)
+    args.layers_given = [l for l in (argv if argv is not None else sys.argv[1:]) if l in ALL_LAYERS] \
+        if any(a == "--layers" for a in (argv if argv is not None else sys.argv[1:])) else None
     args.bbox = tuple(args.bbox) if args.bbox else None
 
     nlat, nlon = axes(args.step)
@@ -335,8 +382,7 @@ def main(argv=None):
         try:
             with open(args.out) as f:
                 o = json.load(f)
-            if (o.get("step_deg") == args.step and len(o.get("points", [])) == nlat * nlon
-                    and o.get("columns") == ["lat", "lon"] + CRITERIA_IDS):
+            if o.get("step_deg") == args.step and len(o.get("points", [])) == nlat * nlon:
                 old = o
         except (ValueError, OSError):
             old = None
@@ -354,10 +400,9 @@ def main(argv=None):
         lat, lon = cell_center(idx, args.step, nlon)
         merged = [sig(vals[k]) for k in CRITERIA_IDS]
         if old:
-            prev = old["points"][idx][2:]
             for j, k in enumerate(CRITERIA_IDS):
                 if k not in produced or (k in regional and args.bbox and not in_bbox(lat, lon, args.bbox)):
-                    merged[j] = prev[j]
+                    merged[j] = old_value(old, idx, k)
         for j, k in enumerate(CRITERIA_IDS):
             filled[k] += merged[j] is not None
         points.append([lat, lon] + merged)
