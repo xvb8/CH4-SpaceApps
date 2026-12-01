@@ -18,11 +18,12 @@ Earth data shipped with the app:
 - [`data/earth_sites.json`](data/earth_sites.json:1) — ~30 named sites (Atacama,
   Death Valley, MDRS, ...), each with per-criterion values.
 - `data/earth_grid.json` — optional; not shipped until it can be built from real data. Without it the app ranks the named sites only.
-- [`data/mars_regions.json`](data/mars_regions.json:1) — ~20 Mars anchor regions.
+- [`data/mars_regions.json`](data/mars_regions.json:1) — 19 named Mars regions (reference list). Arbitrary Mars locations use the dense `data/mars_grid.json`.
 
-Site + grid rows use the 9-criterion schema defined in
-[`js/criteria.js`](js/criteria.js:29):
-`geology, topography, aeolian, caves, temperature, aridity, ice, salts, periglacial`.
+Site + grid rows use the 11-criterion schema defined in
+[`js/criteria.js`](js/criteria.js) (it matches the project's table of rules):
+`rocks, chemistry, topography, bedforms, caves, temperature, aridity, ice, salts, periglacial, gullies`.
+Criteria with no loaded data source are `null` and skipped by the scorer.
 Datasets with narrow footprints (e.g. Mars ice-wedge coverage, Earth lava-tube
 pdfs) have a `coverage` field; values outside coverage are masked to `null` so
 the pair is skipped rather than scored as zero.
