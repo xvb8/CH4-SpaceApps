@@ -1,13 +1,14 @@
 // Loads the analog datasets.
 //
-// To replace the demo data with a real dataset, keep the same JSON shapes:
+// Only real, parsed data is loaded; nothing is generated or placeholder.
 //
-//   data/earth_sites.json   { sites:   [{ id, name, country, lat, lon, description, values: { <criterion>: 0-1 } }] }
-//   data/earth_grid.json    { columns: ["lat","lon", <criteria...>], points: [[lat, lon, v1, v2, ...], ...] }
-//   data/mars_regions.json  { regions: [{ name, lat, lon, description, values: { <criterion>: 0-1 } }] }
+//   data/earth_sites.json   { sites:   [{ id, name, country, lat, lon, description, values: { <criterion>: <raw value|null> } }] }
+//   data/earth_grid.json    OPTIONAL, { columns: ["lat","lon", <criteria...>], points: [[lat, lon, v1, ...], ...] }
+//                           (absent until a real Earth grid is built; the app then ranks the named sites only)
+//   data/mars_regions.json  { regions: [{ name, lat, lon, description, values: { <criterion>: <raw value|null> } }] }
+//   data/mars_grid.json     OPTIONAL dense Mars grid from tools/build_mars_grid.py
 //
-// Criterion ids are listed in js/criteria.js. Values are normalized indices in [0, 1]
-// that are directly comparable between Earth and Mars.
+// Criterion ids are listed in js/criteria.js. Values are in each criterion's native unit.
 
 import { CRITERIA, CRITERIA_IDS, inCoverage } from "./criteria.js";
 
@@ -37,7 +38,7 @@ async function getJSON(path) {
 export async function loadData() {
   const [sitesFile, gridFile, marsFile, marsGridFile, coastFile] = await Promise.all([
     getJSON("data/earth_sites.json"),
-    getJSON("data/earth_grid.json"),
+    getJSON("data/earth_grid.json").catch(() => null),
     getJSON("data/mars_regions.json"),
     // Optional: dense Mars grid from tools/build_mars_grid.py. Without it the site
     // falls back to blending the named Mars regions.
@@ -52,8 +53,8 @@ export async function loadData() {
     values: maskByEarthCoverage(s.values, s.lat, s.lon),
   }));
 
-  const col = Object.fromEntries(gridFile.columns.map((c, i) => [c, i]));
-  const grid = gridFile.points.map((p, i) => {
+  const col = Object.fromEntries((gridFile?.columns ?? []).map((c, i) => [c, i]));
+  const grid = (gridFile?.points ?? []).map((p, i) => {
     const lat = p[col.lat], lon = p[col.lon];
     const raw = Object.fromEntries(CRITERIA_IDS.map((k) => [k, p[col[k]]]));
     return {
@@ -74,7 +75,6 @@ export async function loadData() {
       ? { ...marsGridFile, col: Object.fromEntries(marsGridFile.columns.map((c, i) => [c, i])) }
       : null,
     coastlines: coastFile ? coastFile.rings : null,
-    isDemo: Boolean(sitesFile.note && sitesFile.note.startsWith("DEMO")),
-    gridStep: gridFile.step_deg ?? 2.5,
+    gridStep: gridFile?.step_deg ?? null,
   };
 }

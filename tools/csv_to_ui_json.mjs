@@ -25,7 +25,7 @@
 // Writes:
 //   data/earth_sites.json
 //   data/mars_regions.json
-// Does NOT touch data/earth_grid.json (no dense-grid CSV yet).
+// Does NOT write an Earth grid (none is built from real data yet).
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -124,7 +124,7 @@ function convertEarth() {
   const rows = parseCsv(readFileSync(csvPath, "utf8"));
 
   // Preserve metadata (id, country, description) from the existing file,
-  // keyed by name so demo re-writes don't lose the copy.
+  // keyed by name so re-writes don't lose the copy.
   const prevMeta = new Map();
   if (existsSync(outPath)) {
     try {
@@ -195,4 +195,4 @@ const e = convertEarth();
 const m = convertMars();
 console.log(`Wrote ${e.count} Earth sites  → ${e.path}`);
 console.log(`Wrote ${m.count} Mars regions → ${m.path}`);
-console.log("Note: data/earth_grid.json is unchanged (no dense-grid CSV yet).");
+console.log("Note: there is no Earth grid; the app ranks the named sites only.");
