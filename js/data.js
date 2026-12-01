@@ -10,7 +10,7 @@
 //
 // Criterion ids are listed in js/criteria.js. Values are in each criterion's native unit.
 
-import { CRITERIA, CRITERIA_IDS, inCoverage } from "./criteria.js";
+import { CRITERIA, CRITERIA_IDS, VALUE_KEYS, inCoverage } from "./criteria.js";
 
 /**
  * Null out any criterion whose Earth dataset does not cover (lat, lon). The
@@ -20,7 +20,7 @@ import { CRITERIA, CRITERIA_IDS, inCoverage } from "./criteria.js";
 function maskByEarthCoverage(values, lat, lon) {
   const out = { ...values };
   for (const c of CRITERIA) {
-    if (!inCoverage(c, "earth", lat, lon)) out[c.id] = null;
+    if (!inCoverage(c, "earth", lat, lon)) for (const p of c.scoring) out[p.key] = out[c.id] = null;
   }
   return out;
 }
@@ -56,7 +56,7 @@ export async function loadData() {
   const col = Object.fromEntries((gridFile?.columns ?? []).map((c, i) => [c, i]));
   const grid = (gridFile?.points ?? []).map((p, i) => {
     const lat = p[col.lat], lon = p[col.lon];
-    const raw = Object.fromEntries(CRITERIA_IDS.map((k) => [k, p[col[k]]]));
+    const raw = Object.fromEntries(VALUE_KEYS.map((k) => [k, col[k] == null ? null : p[col[k]]]));
     return {
       id: `grid-${i}`,
       kind: "grid",

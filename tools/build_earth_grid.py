@@ -39,9 +39,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-CRITERIA_IDS = ["rocks", "chemistry", "topography", "bedforms", "caves", "temperature", "aridity", "dust", "ice", "salts", "periglacial", "gullies"]
+CRITERIA_IDS = ["rocks", "chemistry", "topography", "bedforms", "caves", "temperature", "aridity", "dust", "ice", "salts", "periglacial", "gullies",
+                # extra scored parts of multi-part criteria (js/criteria.js `key`s)
+                "temperature_min", "temperature_range", "salts_ca", "salts_mg", "salts_na"]
 ALL_LAYERS = ["power", "permafrost", "era5"]
-LAYER_CRITERIA = {"power": ["temperature", "topography"], "permafrost": ["periglacial"], "era5": ["aridity", "salts"]}
+LAYER_CRITERIA = {"power": ["temperature", "topography", "temperature_min", "temperature_range"], "permafrost": ["periglacial"],
+                  "era5": ["aridity", "salts", "salts_ca", "salts_mg", "salts_na"]}
 POWER_DIR = os.path.join(ROOT, "data", "real", "nasa_power", "grid")
 ERA5_CACHE = os.path.join(ROOT, "data", "real", "era5", "grid_cache.json")
 
@@ -129,8 +132,11 @@ def layer_power(cells, o):
         except (OSError, ValueError):
             continue
         t, z = s.get("earth_mean_temperature_k"), s.get("earth_elevation_m")
+        tmin, rng = s.get("earth_annual_minimum_k"), s.get("earth_diurnal_range_k")
         # POWER marks missing data with -999 (C); a "temperature" near 0 K is that fill value
-        out[c] = {"temperature": t if t and t > 100 else None, "topography": z}
+        out[c] = {"temperature": t if t and t > 100 else None, "topography": z,
+                  "temperature_min": tmin if tmin and tmin > 100 else None,
+                  "temperature_range": rng if rng is not None and 0 <= rng < 100 else None}
         n += 1
     if not n:
         raise FileNotFoundError("no POWER cells cached (add --fetch)")
@@ -167,7 +173,7 @@ def layer_era5(cells, o):
     if os.path.exists(ERA5_CACHE):
         cache = json.load(open(ERA5_CACHE))
     key = lambda c: f"{c[0]:g},{c[1]:g}"
-    todo = [c for c in cells if key(c) not in cache]
+    todo = [c for c in cells if len(cache.get(key(c), [])) != 5]
     if o.fetch and todo:
         import era5_arco as E
         ds, _ = E.open_store("surface", "geo")
@@ -178,14 +184,21 @@ def layer_era5(cells, o):
             try:
                 d = E.select(ds, None, point=(c[0], c[1])).load()
                 T, Td, W = (d[v].values.ravel() for v in ("t2m", "d2m", "tcwv"))
-                flags = [mcd.salt_flag(p_water(td) / mcd.p_ice(t), t) for t, td in zip(T, Td)]
-                cache[key(c)] = [float(W.mean()), sum(flags) / len(flags)]
+                fl = [mcd.salt_flags(p_water(td) / mcd.p_ice(t), t) for t, td in zip(T, Td)]
+                per = [sum(f[n] for f in fl) / len(fl) for n in mcd.SALTS]
+                union = sum(any(f.values()) for f in fl) / len(fl)
+                cache[key(c)] = [float(W.mean()), union, *per]
             except Exception as e:      # noqa: BLE001
                 log(f"  era5: {c} failed: {e}")
             if i % 50 == 0 or i == len(todo):
                 json.dump(cache, open(ERA5_CACHE, "w"))
                 log(f"  era5: {i}/{len(todo)}")
-    out = {c: {"aridity": cache[key(c)][0], "salts": cache[key(c)][1]} for c in cells if key(c) in cache}
+    keys = list(mcd.SALT_KEYS.values())
+    out = {}
+    for c in cells:
+        e = cache.get(key(c))
+        if e and len(e) == 5:           # older 2-value cache entries lack the per-salt fractions: refetch
+            out[c] = {"aridity": e[0], "salts": e[1], **dict(zip(keys, e[2:]))}
     if not out:
         raise FileNotFoundError("no ERA5 cells cached (add --fetch; needs a CDS key)")
     return out, f"ERA5 for {len(out)}/{len(cells)} cells"

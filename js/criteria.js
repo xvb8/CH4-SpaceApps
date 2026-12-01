@@ -138,9 +138,9 @@ export const CRITERIA = [
     // by analog_scoring.py.
     rule: { type: "gap", scale: 10, unit: "K" },
     parts: [
-      { name: "Mean temperature", rule: { type: "gap", scale: 10, unit: "K" } },
-      { name: "Annual minimum", rule: { type: "gap", scale: 15, unit: "K" } },
-      { name: "Diurnal range", rule: { type: "gap", scale: 27.5, unit: "K" } },
+      { key: "temperature", name: "Mean temperature", rule: { type: "gap", scale: 10, unit: "K" } },
+      { key: "temperature_min", name: "Annual minimum", rule: { type: "gap", scale: 15, unit: "K" } },
+      { key: "temperature_range", name: "Diurnal range", rule: { type: "gap", scale: 27.5, unit: "K" } },
     ],
     measures: ["Mean", "Annual minimum", "Diurnal range"],
     earth: ["MODIS", "ECOSTRESS", "NASA POWER 2 m air temperature"],
@@ -204,12 +204,14 @@ export const CRITERIA = [
     category: "water",
     rule: { type: "fraction" },
     parts: [
-      { name: "Salt deliquescence (fraction of time above threshold)", rule: { type: "fraction" } },
+      { key: "salts_ca", name: "Ca(ClO₄)₂ (fraction of time above deliquescence)", rule: { type: "fraction" } },
+      { key: "salts_mg", name: "Mg(ClO₄)₂ (fraction of time above deliquescence)", rule: { type: "fraction" } },
+      { key: "salts_na", name: "NaClO₄ (fraction of time above deliquescence)", rule: { type: "fraction" } },
     ],
-    measures: ["Chloride", "Perchlorate"],
+    measures: ["Perchlorate salts, compared one salt at a time"],
     earth: ["ERA5 hourly relative humidity and temperature"],
     mars: ["Mars Climate Database (MCD)"],
-    note: "Fraction of time above each salt's deliquescence point, compared one salt at a time.",
+    note: "Fraction of time above each salt's deliquescence point; each salt is compared only with the same salt and the criterion is the mean of the three.",
     rationale: "Perchlorates pull moisture from the air to form liquid brine, one route to surface water on Mars.",
   },
   {
@@ -253,6 +255,17 @@ export const CRITERIA = [
 ];
 
 export const CRITERIA_IDS = CRITERIA.map((c) => c.id);
+
+// What is actually scored for each criterion: its parts that carry a `key` (each with its own value
+// and rule), else the single value under the criterion's id. A criterion's similarity is the mean of
+// its scored parts that have a value on both sides (see criterionSimilarity in scoring.js).
+for (const c of CRITERIA) {
+  const keyed = (c.parts || []).filter((p) => p.key);
+  c.scoring = keyed.length ? keyed.map((p) => ({ key: p.key, rule: p.rule })) : [{ key: c.id, rule: c.rule }];
+}
+
+/** Every key a location's `values` may hold: the criterion ids plus every scored part key. */
+export const VALUE_KEYS = [...new Set([...CRITERIA_IDS, ...CRITERIA.flatMap((c) => c.scoring.map((p) => p.key))])];
 
 export const categoryOf = (criterion) => CATEGORIES.find((c) => c.id === criterion.category);
 

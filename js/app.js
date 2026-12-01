@@ -1,4 +1,4 @@
-import { CRITERIA, CATEGORIES, CRITERIA_IDS, PRESETS, RULES, categoryOf, inCoverage } from "./criteria.js";
+import { CRITERIA, CATEGORIES, CRITERIA_IDS, VALUE_KEYS, PRESETS, RULES, categoryOf, inCoverage } from "./criteria.js";
 import { loadData } from "./data.js";
 import { marsProfileAt, marsGridProfileAt, scoreLocationsWithWeights, topN, angularDistance } from "./scoring.js";
 import { frozenWeights, buildPyramid, search as prunedSearch } from "./analog-search.js";
@@ -314,13 +314,13 @@ function setTarget(lat, lon, { fly = false } = {}) {
   lon = normLon(lon);
   // Named regions only label the spot; with a dense grid the values are the grid
   // cell's own (null stays null), otherwise they are blended from the nearest regions.
-  const { values: blended, neighbors } = marsProfileAt(lat, lon, state.data.marsRegions, CRITERIA_IDS);
-  const values = marsGridProfileAt(state.data.marsGrid, lat, lon, CRITERIA_IDS) ?? blended;
+  const { values: blended, neighbors } = marsProfileAt(lat, lon, state.data.marsRegions, VALUE_KEYS);
+  const values = marsGridProfileAt(state.data.marsGrid, lat, lon, VALUE_KEYS) ?? blended;
   // Invalidate any criterion whose Mars source doesn't cover (lat, lon). Nulls are
   // then dropped from similarity, mean, spread, weight and total in scoring.js.
   const profile = { ...values };
   for (const c of CRITERIA) {
-    if (!inCoverage(c, "mars", lat, lon)) profile[c.id] = null;
+    if (!inCoverage(c, "mars", lat, lon)) for (const p of c.scoring) profile[p.key] = profile[c.id] = null;
   }
   state.target = { lat, lon, profile, neighbors };
   $("#latInput").value = lat.toFixed(2);

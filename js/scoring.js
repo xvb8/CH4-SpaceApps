@@ -32,6 +32,20 @@ export function angularDistance(lat1, lon1, lat2, lon2) {
  * renormalized over neighbors that have a value, so a missing (null) anchor
  * never gets substituted with zero.
  */
+/**
+ * Similarity of one criterion between a location's values and the Mars target: the mean of its
+ * scored parts (criterion.scoring) that have a value on both sides; null if none do. A criterion
+ * with a single part is just similarity(rule, e, m).
+ */
+export function criterionSimilarity(c, values, target) {
+  let sum = 0, n = 0;
+  for (const part of c.scoring) {
+    const s = similarity(part.rule, values[part.key], target[part.key]);
+    if (s != null) { sum += s; n++; }
+  }
+  return n ? sum / n : null;
+}
+
 export function marsProfileAt(lat, lon, regions, criteriaIds, nearest = 4) {
   const ranked = regions
     .map((r) => ({ r, d: angularDistance(lat, lon, r.lat, r.lon) }))
@@ -126,7 +140,7 @@ export function missionWeights(fidelity, spread) {
  */
 export function scoreLocations(locations, target, importance, criteria) {
   const K = criteria.length;
-  const S = locations.map((loc) => criteria.map((c) => similarity(c.rule, loc.values[c.id], target[c.id])));
+  const S = locations.map((loc) => criteria.map((c) => criterionSimilarity(c, loc.values, target)));
   const means = criterionMeans(S, K);
   const spread = criterionSpread(S, means);
   const weights = missionWeights(importance, spread);
@@ -145,7 +159,7 @@ export function scoreLocations(locations, target, importance, criteria) {
  * @param {number[]} weights  one weight per criterion, same order as `criteria`
  */
 export function scoreLocationsWithWeights(locations, target, criteria, weights) {
-  const S = locations.map((loc) => criteria.map((c) => similarity(c.rule, loc.values[c.id], target[c.id])));
+  const S = locations.map((loc) => criteria.map((c) => criterionSimilarity(c, loc.values, target)));
   return buildScored(locations, S, criteria, weights);
 }
 

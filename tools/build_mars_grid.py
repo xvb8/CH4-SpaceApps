@@ -47,12 +47,14 @@ sys.path.insert(0, ROOT)
 from parsers.geo import lon_180  # noqa: E402
 
 MARS_RADIUS_KM = 3389.5
-CRITERIA_IDS = ["rocks", "chemistry", "topography", "bedforms", "caves", "temperature", "aridity", "dust", "ice", "salts", "periglacial", "gullies"]
+CRITERIA_IDS = ["rocks", "chemistry", "topography", "bedforms", "caves", "temperature", "aridity", "dust", "ice", "salts", "periglacial", "gullies",
+                # extra scored parts of multi-part criteria (js/criteria.js `key`s)
+                "temperature_min", "temperature_range", "salts_ca", "salts_mg", "salts_na"]
 CHEM_ELEMENTS = ["cl", "fe", "h2o", "k", "si", "th"]
 ALL_LAYERS = ["grs", "caves", "gullies", "mola", "mcs", "mcd", "dust"]
 # which UI criteria each layer produces (used to keep the others when only some layers are rebuilt)
 LAYER_CRITERIA = {"grs": ["chemistry", "ice"], "caves": ["caves"], "gullies": ["periglacial", "gullies"],
-                  "mola": ["topography"], "mcs": ["temperature"], "mcd": ["aridity", "salts"], "dust": ["dust"]}
+                  "mola": ["topography"], "mcs": ["temperature"], "mcd": ["aridity", "salts", "salts_ca", "salts_mg", "salts_na", "temperature_min", "temperature_range"], "dust": ["dust"]}
 REGIONAL_LAYERS = {"mola", "mcs"}  # layers that --bbox restricts
 
 
@@ -310,10 +312,9 @@ def layer_mcd(raw, step, nlat, nlon, o):
         lat, lon = cell_center(idx, step, nlon)
         v = m.at(lat, lon)
         if v:
-            if v["aridity"] is not None:
-                raw[idx]["mcd_aridity"] = v["aridity"]
-            if v["salts"] is not None:
-                raw[idx]["mcd_salts"] = v["salts"]
+            for k, val in v.items():
+                if val is not None:
+                    raw[idx]["mcd_" + k] = val
             n += 1
     return f"MCD from {m.used} snapshot(s), {n} cells"
 
@@ -352,6 +353,11 @@ def ui_values(row):
         "temperature": c.get("mean_temperature_k"),
         "aridity": row.get("mcd_aridity"),
         "dust": row.get("dust_cdod"),
+        "temperature_min": row.get("mcd_temperature_min"),
+        "temperature_range": row.get("mcd_temperature_range"),
+        "salts_ca": row.get("mcd_salts_ca"),
+        "salts_mg": row.get("mcd_salts_mg"),
+        "salts_na": row.get("mcd_salts_na"),
         "ice": c.get("ice_consistency"),
         "salts": row.get("mcd_salts"),
         "periglacial": c.get("periglacial_landform_area"),

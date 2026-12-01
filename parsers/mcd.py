@@ -7,7 +7,10 @@ fetches a set of snapshots into data/real/mcd/<tag>_ls<LS>_lt<LT>.csv. This modu
   aridity  mean over snapshots of the water-vapour column (kg/m2)
   salts    fraction of snapshots in which relative humidity (w.r.t. ice, Murphy & Koop 2005) from the
            near-surface vapour mixing ratio, surface pressure and temperature reaches a salt's
-           deliquescence point while T is above its eutectic. Any one salt counts (union).
+           deliquescence point while T is above its eutectic. Reported per salt (salts_ca, salts_mg,
+           salts_na; compared salt with salt) and as the union of all three (salts, for display).
+  temperature_min    lowest near-surface temperature over all snapshots (K)
+  temperature_range  mean over seasons of (warmest - coldest local time) near-surface temperature (K)
 
 The salt table below is an ASSUMPTION (literature round numbers), kept in one place to be adjusted.
 """
@@ -54,8 +57,16 @@ def rel_humidity(vmr, ps, T):
     return vmr * ps / p_ice(T)
 
 
+SALT_KEYS = {"Ca(ClO4)2": "salts_ca", "Mg(ClO4)2": "salts_mg", "NaClO4": "salts_na"}
+
+
+def salt_flags(rh, T):
+    """{salt name: True if this salt can deliquesce at relative humidity rh and temperature T}."""
+    return {name: (T >= te and rh >= drh) for name, (te, drh) in SALTS.items()}
+
+
 def salt_flag(rh, T):
-    return any(T >= te and rh >= drh for te, drh in SALTS.values())
+    return any(salt_flags(rh, T).values())
 
 
 def read_snapshot(path, unknown=None):
@@ -89,19 +100,26 @@ class MCD:
     def __init__(self, folder=DEFAULT_FOLDER):
         self.snapshots = sorted(glob.glob(os.path.join(folder, "**", "*.csv"), recursive=True))
         self.unknown = set()
-        self.points = {}        # (lat, lon) -> {"col": [..], "salt": [0/1 ..]}
+        self.points = {}        # (lat, lon) -> {"col": [..], "salt": [0/1 ..], "by": {salt: [0/1 ..]}, "t": {(ls, lt): K}}
         self.used = 0
         for p in self.snapshots:
-            if not FILE_RE.search(os.path.basename(p)):
+            m = FILE_RE.search(os.path.basename(p))
+            if not m:
                 continue
+            ls, lt = float(m.group(1)), float(m.group(2))
             self.used += 1
             for lat, lon, v in read_snapshot(p, self.unknown):
-                a = self.points.setdefault((lat, lon), {"col": [], "salt": []})
+                a = self.points.setdefault((lat, lon), {"col": [], "salt": [], "by": {n: [] for n in SALTS}, "t": {}})
                 if "col_h2o" in v:
                     a["col"].append(v["col_h2o"])
                 T = v.get("t", v.get("tsurf"))
+                if T and T > 0:
+                    a["t"][(ls, lt)] = T
                 if T and T > 0 and "vmr_h2o" in v and "ps" in v:
-                    a["salt"].append(1.0 if salt_flag(rel_humidity(v["vmr_h2o"], v["ps"], T), T) else 0.0)
+                    fl = salt_flags(rel_humidity(v["vmr_h2o"], v["ps"], T), T)
+                    a["salt"].append(1.0 if any(fl.values()) else 0.0)
+                    for n, f in fl.items():
+                        a["by"][n].append(1.0 if f else 0.0)
 
     def spacing(self):
         """(dlat, dlon) of the sampled grid, from the points themselves."""
@@ -126,5 +144,14 @@ class MCD:
         a = self.points.get(key)
         if not a:
             return None
-        return {"aridity": sum(a["col"]) / len(a["col"]) if a["col"] else None,
-                "salts": sum(a["salt"]) / len(a["salt"]) if a["salt"] else None}
+        mean = lambda xs: sum(xs) / len(xs) if xs else None
+        out = {"aridity": mean(a["col"]), "salts": mean(a["salt"]),
+               "temperature_min": min(a["t"].values()) if a["t"] else None, "temperature_range": None}
+        for n, key in SALT_KEYS.items():
+            out[key] = mean(a["by"][n])
+        by_ls = {}
+        for (ls, lt), T in a["t"].items():
+            by_ls.setdefault(ls, []).append(T)
+        spans = [max(ts) - min(ts) for ts in by_ls.values() if len(ts) >= 2]
+        out["temperature_range"] = mean(spans)
+        return out

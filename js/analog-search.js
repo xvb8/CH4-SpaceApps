@@ -27,6 +27,7 @@ import {
   similarity, criterionMeans, criterionSpread, missionWeights,
 } from "./scoring.js";
 import { CRITERION_COST, HARD_FILTERS } from "./criteria.js";
+import { criterionSimilarity } from "./scoring.js";
 
 const DEFAULTS = {
   sampleSize: 200,
@@ -69,7 +70,7 @@ export function frozenWeights(cells, target, importance, criteria, opts = {}) {
   const { sampleSize = DEFAULTS.sampleSize, randomSeed = DEFAULTS.randomSeed } = opts;
   const K = criteria.length;
   const idx = sampleIndices(cells.length, sampleSize, randomSeed);
-  const S = idx.map((i) => criteria.map((c) => similarity(c.rule, cells[i].values[c.id], target[c.id])));
+  const S = idx.map((i) => criteria.map((c) => criterionSimilarity(c, cells[i].values, target)));
   const means = criterionMeans(S, K);
   const spread = criterionSpread(S, means);
   const weights = missionWeights(importance, spread);
@@ -89,7 +90,8 @@ function blockKey(lat, lon, size) {
  * every criterion.
  */
 export function buildPyramid(cells, step, criteria, levels = DEFAULTS.pyramidLevels) {
-  const K = criteria.length;
+  const { slots } = slotLayout(criteria);
+  const P = slots.length;
   const pyramid = [];
   for (let lvl = 0; lvl <= levels; lvl++) {
     const size = step * 2 ** lvl;
@@ -99,23 +101,30 @@ export function buildPyramid(cells, step, criteria, levels = DEFAULTS.pyramidLev
       const key = blockKey(c.lat, c.lon, size);
       let b = blocks.get(key);
       if (!b) {
-        b = { level: lvl, cells: [], lo: new Array(K).fill(null), hi: new Array(K).fill(null),
-              nPresent: new Array(K).fill(0), children: new Set() };
+        b = { level: lvl, cells: [], lo: new Array(P).fill(null), hi: new Array(P).fill(null),
+              nPresent: new Array(P).fill(0), children: new Set() };
         blocks.set(key, b);
       }
       b.cells.push(i);
-      for (let k = 0; k < K; k++) {
-        const e = c.values[criteria[k].id];
+      for (let q = 0; q < P; q++) {
+        const e = c.values[slots[q].key];
         if (e == null || Number.isNaN(e)) continue;
-        b.nPresent[k]++;
-        b.lo[k] = b.lo[k] == null ? e : Math.min(b.lo[k], e);
-        b.hi[k] = b.hi[k] == null ? e : Math.max(b.hi[k], e);
+        b.nPresent[q]++;
+        b.lo[q] = b.lo[q] == null ? e : Math.min(b.lo[q], e);
+        b.hi[q] = b.hi[q] == null ? e : Math.max(b.hi[q], e);
       }
       if (lvl > 0) b.children.add(blockKey(c.lat, c.lon, step * 2 ** (lvl - 1)));
     }
     pyramid.push(blocks);
   }
   return pyramid;
+}
+
+/** Flat list of scored parts ("slots") over all criteria: [{ k: criterion index, key, rule }]. */
+function slotLayout(criteria) {
+  const slots = [];
+  criteria.forEach((c, k) => c.scoring.forEach((p) => slots.push({ k, key: p.key, rule: p.rule })));
+  return { slots };
 }
 
 /**
@@ -153,15 +162,23 @@ export function gowerUpperBound(forced, optional) {
 function blockBound(block, target, weights, criteria, hardFilters) {
   const n = block.cells.length;
   const K = criteria.length;
+  const { slots } = slotLayout(criteria);
   const forced = [], optional = [];
   for (let k = 0; k < K; k++) {
     const id = criteria[k].id;
-    const hasData = block.nPresent[k] > 0 && target[id] != null;
-    const u = hasData ? bestSimilarityInRange(criteria[k].rule, block.lo[k], block.hi[k], target[id]) : null;
+    // A criterion's score is the mean of its parts that have data, so it cannot exceed the best
+    // part bound; it is present in every cell if one part with a target value is present in all of them.
+    let u = null, always = false;
+    slots.forEach((sl, q) => {
+      if (sl.k !== k || block.nPresent[q] === 0 || target[sl.key] == null) return;
+      const b = bestSimilarityInRange(sl.rule, block.lo[q], block.hi[q], target[sl.key]);
+      if (b != null && (u == null || b > u)) u = b;
+      if (block.nPresent[q] === n) always = true;
+    });
     const need = hardFilters[id];
     if (need != null && (u == null || u < need)) return -1;
     if (u == null || weights[k] === 0) continue;
-    (block.nPresent[k] === n ? forced : optional).push([weights[k], u]);
+    (always ? forced : optional).push([weights[k], u]);
   }
   return gowerUpperBound(forced, optional);
 }
@@ -176,8 +193,7 @@ function scoreCellStaged(values, target, weights, criteria, order, cutoff, hardF
   // Collect present-and-weighted criteria in the chosen order.
   const present = [];
   for (const k of order) {
-    const id = criteria[k].id;
-    if (values[id] == null || target[id] == null || weights[k] === 0) continue;
+    if (weights[k] === 0 || !criteria[k].scoring.some((p) => values[p.key] != null && target[p.key] != null)) continue;
     present.push(k);
   }
   let num = 0, den = 0, remainingW = 0;
@@ -185,7 +201,7 @@ function scoreCellStaged(values, target, weights, criteria, order, cutoff, hardF
   const scores = {};
   for (const k of present) {
     const id = criteria[k].id;
-    const s = similarity(criteria[k].rule, values[id], target[id]);
+    const s = criterionSimilarity(criteria[k], values, target);
     stats.criterionEvals++;
     const need = hardFilters[id];
     if (need != null && s < need) return null;
@@ -324,7 +340,7 @@ export function bruteForce(cells, target, weights, criteria, opts = {}) {
     let num = 0, den = 0, filtered = false;
     for (let k = 0; k < K; k++) {
       const id = criteria[k].id;
-      const s = similarity(criteria[k].rule, v[id], target[id]);
+      const s = criterionSimilarity(criteria[k], v, target);
       if (s != null && weights[k] > 0) evals++;
       scores[id] = s;
       const need = hardFilters[id];

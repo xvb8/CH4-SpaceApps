@@ -40,6 +40,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CRITERIA_IDS = [
   "rocks", "chemistry", "topography", "bedforms", "caves",
   "temperature", "aridity", "dust", "ice", "salts", "periglacial", "gullies",
+  "temperature_min", "temperature_range", "salts_ca", "salts_mg", "salts_na",   // extra scored parts
 ];
 
 // Chemistry elements that feed `chemistry`. Thorium is in ppm in the CSV, the
@@ -106,6 +107,9 @@ function rowToValues(row) {
     bedforms: null, // no bedform dataset parsed yet -> n/a
     caves,
     temperature: num(row.mean_temperature_k),
+    temperature_min: num(row.annual_minimum_k),
+    temperature_range: num(row.diurnal_range_k),
+    salts_ca: null, salts_mg: null, salts_na: null,   // per-salt values: no parsed source yet
     aridity: null, // not parsed yet (Mars: Mars Climate Database) -> n/a, skipped by the scorer
     dust: null,    // no Earth dust dataset loaded yet (MIDAS is 65 GB) -> n/a
     ice: num(row.ice_consistency),
