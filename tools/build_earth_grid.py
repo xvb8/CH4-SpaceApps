@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+"""build_earth_grid.py -- dense Earth grid for "any latitude / longitude" analog search.
+
+Instead of ranking 30 hand-picked sites, the app ranks every land cell of a regular grid, each cell
+filled from a continuous Earth dataset, in the SAME raw units the Mars grid uses (so Mars and Earth
+are scored on one scale). Output: data/earth_grid.json
+    {"columns": ["lat","lon", <criteria...>], "step_deg": s, "points": [[lat, lon, v1, ...], ...]}
+Only land cells are kept (a cell is land when its centre or any of four quarter points is inside the
+outlines in data/earth_coastlines.json). A criterion with no source stays null and is skipped by the scorer.
+
+Layers (what feeds what):
+  power       NASA POWER climatology  -> temperature (K, annual mean 2 m air), topography (m)
+              fetched per cell on demand (--fetch), cached in data/real/nasa_power/grid/, resumable
+  permafrost  ESA CCI permafrost PFR  -> periglacial (0-1 permafrost fraction; 25-85 N only)
+  era5        ERA5 via ECMWF ARCO     -> aridity (mean total-column water vapour, kg/m2) and
+              salts (fraction of 6-hourly steps in 2020 where RH reaches a perchlorate's
+              deliquescence point above its eutectic T; the same salt table as parsers/mcd.py).
+              Needs a CDS key (CDS_API_KEY or ~/.cdsapirc) + xarray zarr fsspec; cached per cell
+              in data/real/era5/grid_cache.json. NOT TESTED against the live store.
+No continuous global Earth source is wired for geology, caves or ice yet; those columns stay null.
+
+    python tools/build_earth_grid.py --layers permafrost          # local file only
+    python tools/build_earth_grid.py --layers power --fetch       # ~one request per land cell
+    python tools/build_earth_grid.py --layers era5 --fetch
+    python tools/build_earth_grid.py                              # rebuild from caches/local files
+Partial runs keep the criteria of layers they did not rebuild (--fresh discards the old file).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+CRITERIA_IDS = ["geology", "topography", "caves", "temperature", "aridity", "ice", "salts", "periglacial"]
+ALL_LAYERS = ["power", "permafrost", "era5"]
+LAYER_CRITERIA = {"power": ["temperature", "topography"], "permafrost": ["periglacial"], "era5": ["aridity", "salts"]}
+POWER_DIR = os.path.join(ROOT, "data", "real", "nasa_power", "grid")
+ERA5_CACHE = os.path.join(ROOT, "data", "real", "era5", "grid_cache.json")
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+# ------------------------------------------------------------------ grid + land mask
+def cell_centers(step):
+    out = []
+    lat = -90 + step / 2
+    while lat < 90:
+        lon = -180 + step / 2
+        while lon < 180:
+            out.append((round(lat, 4), round(lon, 4)))
+            lon += step
+        lat += step
+    return out
+
+
+def land_cells(step):
+    """Cell centres on land, using data/earth_coastlines.json (rings are flat [lon, lat, lon, lat, ...])."""
+    import numpy as np
+    rings = json.load(open(os.path.join(ROOT, "data", "earth_coastlines.json")))["rings"]
+    polys = []
+    for r in rings:
+        a = np.asarray(r, dtype=float).reshape(-1, 2)
+        polys.append((a, a[:, 0].min(), a[:, 0].max(), a[:, 1].min(), a[:, 1].max()))
+    cells = cell_centers(step)
+    q = step / 4
+    offs = [(0, 0), (q, q), (q, -q), (-q, q), (-q, -q)]
+    px = np.array([[c[1] + dx for dx, dy in offs] for c in cells])
+    py = np.array([[min(89.99, max(-89.99, c[0] + dy)) for dx, dy in offs] for c in cells])
+    inside = np.zeros(px.shape, dtype=bool)
+    for a, x0, x1, y0, y1 in polys:
+        m = (px >= x0) & (px <= x1) & (py >= y0) & (py <= y1)
+        if not m.any():
+            continue
+        X, Y = px[m], py[m]
+        xs, ys = a[:, 0], a[:, 1]
+        xn, yn = np.roll(xs, -1), np.roll(ys, -1)
+        hit = np.zeros(X.shape, dtype=bool)
+        for x1_, y1_, x2_, y2_ in zip(xs, ys, xn, yn):
+            if y1_ == y2_:
+                continue
+            cond = ((y1_ > Y) != (y2_ > Y)) & (X < (x2_ - x1_) * (Y - y1_) / (y2_ - y1_) + x1_)
+            hit ^= cond
+        inside[m] ^= hit
+    return [c for c, ok in zip(cells, inside.any(axis=1)) if ok]
+
+
+# -------------------------------------------------------------------------- layers
+def layer_power(cells, o):
+    from parsers import power as P
+    import power_fetch as PF
+    os.makedirs(POWER_DIR, exist_ok=True)
+    path = lambda c: os.path.join(POWER_DIR, f"{c[0]:g}_{c[1]:g}.json")
+    todo = [c for c in cells if not os.path.exists(path(c))]
+    if o.fetch and todo:
+        log(f"  power: fetching {len(todo)} of {len(cells)} cells ({o.workers} at a time)")
+        done = 0
+
+        def one(c):
+            try:
+                doc = PF.fetch_point(c[0], c[1])
+                json.dump(doc, open(path(c), "w"))
+                return True
+            except Exception as e:     # noqa: BLE001
+                log(f"  power: {c} failed: {e}")
+                return False
+            finally:
+                time.sleep(o.delay)
+        with ThreadPoolExecutor(o.workers) as ex:
+            for ok in ex.map(one, todo):
+                done += 1
+                if done % 100 == 0 or done == len(todo):
+                    log(f"  power: {done}/{len(todo)}")
+    out, n = {}, 0
+    for c in cells:
+        if not os.path.exists(path(c)):
+            continue
+        try:
+            s = P.summarise(json.load(open(path(c))))
+        except (OSError, ValueError):
+            continue
+        t, z = s.get("earth_mean_temperature_k"), s.get("earth_elevation_m")
+        # POWER marks missing data with -999 (C); a "temperature" near 0 K is that fill value
+        out[c] = {"temperature": t if t and t > 100 else None, "topography": z}
+        n += 1
+    if not n:
+        raise FileNotFoundError("no POWER cells cached (add --fetch)")
+    return out, f"NASA POWER for {n}/{len(cells)} cells"
+
+
+def layer_permafrost(cells, o):
+    from parsers.permafrost import Permafrost
+    pf = Permafrost()
+    radius = o.step * 111.0 / 2
+    out, n = {}, 0
+    try:
+        for c in cells:
+            if c[0] < pf.south:
+                continue
+            f = pf.mean_fraction(c[0], c[1], radius)
+            if f is not None:
+                out[c] = {"periglacial": f / 100.0}
+                n += 1
+    finally:
+        pf.close()
+    return out, f"ESA CCI permafrost for {n} cells (>= {pf.south:g} N)"
+
+
+def p_water(T):
+    """Saturation vapour pressure over liquid water, Pa (Murphy & Koop 2005)."""
+    return math.exp(54.842763 - 6763.22 / T - 4.210 * math.log(T) + 0.000367 * T
+                    + math.tanh(0.0415 * (T - 218.8)) * (53.878 - 1331.22 / T - 9.44523 * math.log(T) + 0.014025 * T))
+
+
+def layer_era5(cells, o):
+    from parsers import mcd
+    cache = {}
+    if os.path.exists(ERA5_CACHE):
+        cache = json.load(open(ERA5_CACHE))
+    key = lambda c: f"{c[0]:g},{c[1]:g}"
+    todo = [c for c in cells if key(c) not in cache]
+    if o.fetch and todo:
+        import era5_arco as E
+        ds, _ = E.open_store("surface", "geo")
+        ds = ds[["t2m", "d2m", "tcwv"]].sel(time=slice("2020-01-01", "2020-12-31")).isel(time=slice(None, None, 6))
+        os.makedirs(os.path.dirname(ERA5_CACHE), exist_ok=True)
+        log(f"  era5: reading {len(todo)} of {len(cells)} cells (resumable; Ctrl-C keeps what is cached)")
+        for i, c in enumerate(todo, 1):
+            try:
+                d = E.select(ds, None, point=(c[0], c[1])).load()
+                T, Td, W = (d[v].values.ravel() for v in ("t2m", "d2m", "tcwv"))
+                flags = [mcd.salt_flag(p_water(td) / mcd.p_ice(t), t) for t, td in zip(T, Td)]
+                cache[key(c)] = [float(W.mean()), sum(flags) / len(flags)]
+            except Exception as e:      # noqa: BLE001
+                log(f"  era5: {c} failed: {e}")
+            if i % 50 == 0 or i == len(todo):
+                json.dump(cache, open(ERA5_CACHE, "w"))
+                log(f"  era5: {i}/{len(todo)}")
+    out = {c: {"aridity": cache[key(c)][0], "salts": cache[key(c)][1]} for c in cells if key(c) in cache}
+    if not out:
+        raise FileNotFoundError("no ERA5 cells cached (add --fetch; needs a CDS key)")
+    return out, f"ERA5 for {len(out)}/{len(cells)} cells"
+
+
+# ---------------------------------------------------------------------------- main
+def sig(v, d=5):
+    return None if v is None else float(f"{v:.{d}g}")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--step", type=float, default=2.5, help="cell size in degrees (default 2.5)")
+    ap.add_argument("--out", default=os.path.join(ROOT, "data", "earth_grid.json"))
+    ap.add_argument("--layers", nargs="+", choices=ALL_LAYERS, default=ALL_LAYERS)
+    ap.add_argument("--fetch", action="store_true", help="download what the layer needs and is missing")
+    ap.add_argument("--fresh", action="store_true", help="ignore the existing output file")
+    ap.add_argument("--workers", type=int, default=4, help="parallel POWER requests")
+    ap.add_argument("--delay", type=float, default=0.2, help="seconds each POWER worker waits between requests")
+    o = ap.parse_args(argv)
+
+    cells = land_cells(o.step)
+    log(f"{len(cells)} land cells at {o.step:g} deg")
+    values, built = {c: {} for c in cells}, []
+    for name in o.layers:
+        t0 = time.time()
+        try:
+            res, msg = {"power": layer_power, "permafrost": layer_permafrost, "era5": layer_era5}[name](cells, o)
+        except (FileNotFoundError, OSError, ImportError) as e:
+            log(f"[{name}] skipped: {e}")
+            continue
+        for c, v in res.items():
+            values[c].update(v)
+        built.append(name)
+        log(f"[{name}] {msg} ({time.time() - t0:.1f}s)")
+
+    # keep criteria of layers not rebuilt (and cells already on disk) from the existing file
+    produced = {k for n in built for k in LAYER_CRITERIA[n]}
+    if os.path.exists(o.out) and not o.fresh:
+        try:
+            old = json.load(open(o.out))
+            if abs((old.get("step_deg") or o.step) - o.step) < 1e-9:
+                oc = old["columns"]
+                for p in old["points"]:
+                    c = (round(p[oc.index("lat")], 4), round(p[oc.index("lon")], 4))
+                    if c not in values:
+                        continue
+                    for k in CRITERIA_IDS:
+                        if k not in produced and k in oc and p[oc.index(k)] is not None:
+                            values[c].setdefault(k, p[oc.index(k)])
+            else:
+                log("  existing grid has a different step; not merged")
+        except (ValueError, KeyError, OSError):
+            pass
+    pts = []
+    for (lat, lon), v in values.items():
+        row = [sig(v.get(k)) for k in CRITERIA_IDS]
+        if any(x is not None for x in row):
+            pts.append([lat, lon, *row])
+    os.makedirs(os.path.dirname(o.out), exist_ok=True)
+    json.dump({"note": "Real Earth data sampled per land cell by tools/build_earth_grid.py; null = no source/data, skipped by the scorer.",
+               "step_deg": o.step, "columns": ["lat", "lon", *CRITERIA_IDS], "points": pts},
+              open(o.out, "w"), separators=(",", ":"))
+    log(f"\nWrote {len(pts)} cells -> {o.out}")
+    for i, k in enumerate(CRITERIA_IDS):
+        n = sum(1 for p in pts if p[2 + i] is not None)
+        log(f"  {k:12s} {n:5d} / {len(pts)}")
+
+
+if __name__ == "__main__":
+    main()
