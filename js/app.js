@@ -424,8 +424,10 @@ function runAnalysis({ quiet = false } = {}) {
   const target = state.target.profile;
   // With no Earth grid (none is built yet) the weights are frozen from the named sites instead.
   const fw = frozenWeights(grid.length ? grid : sites, target, state.importance, CRITERIA);
-  const scored = scoreLocationsWithWeights([...sites, ...grid], target, CRITERIA, fw.weights);
-  const scoredSites = scored.filter((l) => l.kind === "site");
+  // Candidates are the Earth grid cells (any land latitude/longitude). Only when no grid has been
+  // built are the named sites ranked instead.
+  const scored = scoreLocationsWithWeights(grid.length ? grid : sites, target, CRITERIA, fw.weights);
+  const scoredSites = scored;
   // Pruned branch-and-bound search over the grid confirms the top grid analog
   // and reports how much work it saved; cheap on this dataset but the
   // diagnostic is useful and the code path is the same one documented in
@@ -461,6 +463,28 @@ function runAnalysis({ quiet = false } = {}) {
   });
 }
 
+/** The named site closest to a grid cell, if one lies within `maxKm`: {site, km}. */
+function nearestSite(loc, maxKm = 500) {
+  let best = null;
+  for (const s of state.data.sites) {
+    const km = angularDistance(loc.lat, loc.lon, s.lat, s.lon) * 6371;
+    if (km <= maxKm && (!best || km < best.km)) best = { site: s, km };
+  }
+  return best;
+}
+
+/** Title for a location: a named site's name, or the coordinates of a grid cell. */
+function placeName(loc) {
+  return loc.kind === "site" ? loc.name.split(",")[0] : `${fmtLat(loc.lat)}, ${fmtLon(loc.lon)}`;
+}
+
+/** Secondary line: a site's country, or the nearest named site to a grid cell. */
+function placeNote(loc) {
+  if (loc.kind === "site") return loc.country || "";
+  const n = nearestSite(loc);
+  return n ? `Near ${n.site.name.split(",")[0]} (${Math.round(n.km)} km)` : "Earth grid cell";
+}
+
 function renderTopCards() {
   const wrap = $("#topCards");
   wrap.innerHTML = state.result.top.map((s, i) => `
@@ -468,8 +492,8 @@ function renderTopCards() {
       ${photosAvailable() ? `<div class="card-photo" data-lat="${s.lat}" data-lon="${s.lon}"><div class="view-img"><img alt="" /></div></div>` : ""}
       <div class="top-head"><span class="rank">${i + 1}</span><strong class="top-score">${fmt(s.total, 3)}</strong></div>
       <div class="score-bar"><i data-w="${s.total * 100}"></i></div>
-      <h4>${esc(s.name.split(",")[0])}</h4>
-      <p class="where">${esc(s.country)}</p>
+      <h4>${esc(placeName(s))}</h4>
+      <p class="where">${esc(placeNote(s))}</p>
       <div class="mini-bars" aria-hidden="true">
         ${CRITERIA.map((c) => `<i style="--cat:${categoryOf(c).color}" data-h="${(s.scores[c.id] ?? 0) * 100}" title="${esc(c.short)}: ${fmt(s.scores[c.id])}"></i>`).join("")}
       </div>
@@ -552,10 +576,10 @@ function renderDetail() {
   const loc = findLocation(state.selectedId);
   const panel = $("#detailPanel");
   if (!loc) { panel.innerHTML = ""; return; }
-  const title = loc.kind === "site" ? loc.name.split(",")[0] : `${fmtLat(loc.lat)}, ${fmtLon(loc.lon)}`;
+  const title = placeName(loc);
   panel.innerHTML = `
     <h3 class="detail-title">${esc(title)}</h3>
-    <p class="where">${loc.country ? esc(loc.country) : "Grid cell"}</p>
+    <p class="where">${esc(placeNote(loc))}</p>
     <div class="detail-total"><strong>${fmt(loc.total, 3)}</strong></div>
     ${photosAvailable() ? `<div class="detail-views">
       <div class="view" data-kind="ground"><div class="view-img"><img alt="Ground-level view near ${esc(title)}" /></div></div>
@@ -724,7 +748,7 @@ function ensureEarth() {
   const tooltip = $("#earthTooltip");
   state.earthPromise = createEarthViewer($("#earthViewer"), {
     coastlines: state.data.coastlines,
-    gridStep: state.data.gridStep,
+    gridStep: state.data.gridStep ?? undefined,
     onHover: (loc, pos) => {
       if (!loc) { tooltip.hidden = true; return; }
       const v = state.layer === "total" ? loc.total : loc.scores[state.layer];
