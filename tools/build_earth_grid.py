@@ -13,11 +13,11 @@ Layers (what feeds what):
               fetched per cell on demand (--fetch), cached in data/real/nasa_power/grid/, resumable
   permafrost  ESA CCI permafrost PFR  -> periglacial (0-1 permafrost fraction; 25-85 N only)
   era5        ERA5 via ECMWF ARCO     -> aridity (mean total-column water vapour, kg/m2) and
-              salts (fraction of 6-hourly steps in 2020 where RH reaches a perchlorate's
+              salts (fraction of hourly steps in 2020 where RH reaches a perchlorate's
               deliquescence point above its eutectic T; the same salt table as parsers/mcd.py).
               Needs a CDS key (CDS_API_KEY or ~/.cdsapirc) + xarray zarr fsspec; cached per cell
               in data/real/era5/grid_cache.json. NOT TESTED against the live store.
-No continuous global Earth source is wired for rocks, chemistry, bedforms, caves, ice or gullies yet; those columns stay null.
+No continuous global Earth source is wired for rocks, chemistry, bedforms, caves, dust, ice or gullies yet; those columns stay null.
 
     python tools/build_earth_grid.py --layers permafrost          # local file only
     python tools/build_earth_grid.py --layers power --fetch       # ~one request per land cell
@@ -39,7 +39,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-CRITERIA_IDS = ["rocks", "chemistry", "topography", "bedforms", "caves", "temperature", "aridity", "ice", "salts", "periglacial", "gullies"]
+CRITERIA_IDS = ["rocks", "chemistry", "topography", "bedforms", "caves", "temperature", "aridity", "dust", "ice", "salts", "periglacial", "gullies"]
 ALL_LAYERS = ["power", "permafrost", "era5"]
 LAYER_CRITERIA = {"power": ["temperature", "topography"], "permafrost": ["periglacial"], "era5": ["aridity", "salts"]}
 POWER_DIR = os.path.join(ROOT, "data", "real", "nasa_power", "grid")
@@ -171,7 +171,7 @@ def layer_era5(cells, o):
     if o.fetch and todo:
         import era5_arco as E
         ds, _ = E.open_store("surface", "geo")
-        ds = ds[["t2m", "d2m", "tcwv"]].sel(time=slice("2020-01-01", "2020-12-31")).isel(time=slice(None, None, 6))
+        ds = ds[["t2m", "d2m", "tcwv"]].sel(time=slice("2020-01-01", "2020-12-31")).isel(time=slice(None, None, o.era5_step))
         os.makedirs(os.path.dirname(ERA5_CACHE), exist_ok=True)
         log(f"  era5: reading {len(todo)} of {len(cells)} cells (resumable; Ctrl-C keeps what is cached)")
         for i, c in enumerate(todo, 1):
@@ -203,6 +203,7 @@ def main(argv=None):
     ap.add_argument("--layers", nargs="+", choices=ALL_LAYERS, default=ALL_LAYERS)
     ap.add_argument("--fetch", action="store_true", help="download what the layer needs and is missing")
     ap.add_argument("--fresh", action="store_true", help="ignore the existing output file")
+    ap.add_argument("--era5-step", type=int, default=1, help="use every Nth hourly ERA5 step (default 1 = hourly, as the method states)")
     ap.add_argument("--workers", type=int, default=4, help="parallel POWER requests")
     ap.add_argument("--delay", type=float, default=0.2, help="seconds each POWER worker waits between requests")
     o = ap.parse_args(argv)

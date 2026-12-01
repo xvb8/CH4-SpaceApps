@@ -5,7 +5,7 @@
 //   data/mars_regions.json  { criteria, regions: [{ id, name, lat, lon, description, values: { <criterion>: <number|null> } }] }
 //
 // CSV columns in data/parsed/*_criteria.csv are raw sub-measurements (K, m, wt%, 0-1).
-// The UI's 11 criteria (js/criteria.js CRITERIA) need one aggregate per criterion in the
+// The UI's 12 criteria (js/criteria.js CRITERIA) need one aggregate per criterion in the
 // native units expected by the matching scoring rule (js/criteria.js RULES):
 //
 //   rocks        basic         (no parsed source yet -> null)
@@ -39,7 +39,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 // ---- UI criteria order (must match js/criteria.js CRITERIA_IDS) -------------
 const CRITERIA_IDS = [
   "rocks", "chemistry", "topography", "bedforms", "caves",
-  "temperature", "aridity", "ice", "salts", "periglacial", "gullies",
+  "temperature", "aridity", "dust", "ice", "salts", "periglacial", "gullies",
 ];
 
 // Chemistry elements that feed `chemistry`. Thorium is in ppm in the CSV, the
@@ -107,6 +107,7 @@ function rowToValues(row) {
     caves,
     temperature: num(row.mean_temperature_k),
     aridity: null, // not parsed yet (Mars: Mars Climate Database) -> n/a, skipped by the scorer
+    dust: null,    // no Earth dust dataset loaded yet (MIDAS is 65 GB) -> n/a
     ice: num(row.ice_consistency),
     salts: null,   // not parsed yet (Mars: Mars Climate Database) -> n/a, skipped by the scorer
     periglacial: num(row.periglacial_landform_area),

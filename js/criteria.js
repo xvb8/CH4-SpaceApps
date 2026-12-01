@@ -165,6 +165,21 @@ export const CRITERIA = [
     rationale: "Aridity limits where microbes can survive and helps model the Martian climate.",
   },
   {
+    id: "dust",
+    name: "Dust concentration",
+    short: "Dust",
+    category: "climate",
+    rule: { type: "basic" },
+    parts: [
+      { name: "Column dust optical depth", rule: { type: "basic" } },
+    ],
+    measures: ["Column dust optical depth"],
+    earth: ["MIDAS daily dust optical depth (550 nm)", "MERRA-2 near-surface dust"],
+    mars: ["Montabone dust climatology (MCS-based)", "MCS dust opacity"],
+    note: "Mars values are infrared optical depth; Earth aerosol products report visible depth, which is roughly twice as large. Earth values are not loaded yet.",
+    rationale: "Airborne dust cuts the light reaching solar panels, abrades equipment and limits visibility.",
+  },
+  {
     id: "ice",
     name: "Ice and permafrost",
     short: "Ice",
@@ -265,10 +280,10 @@ export function inCoverage(criterion, side, lat, lon) {
 // Slider presets (importance 0-1), in CRITERIA order.
 // Order: geology, topography, caves, temperature, aridity, ice, salts, periglacial
 export const PRESETS = {
-  Balanced:          [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
-  "Rover mobility":  [0.4, 0.4, 1.0, 0.6, 0.1, 0.6, 0.2, 0.2, 0.1, 0.3, 0.3],
-  Astrobiology:      [0.9, 0.9, 0.2, 0.1, 0.6, 0.5, 1.0, 0.7, 0.9, 0.6, 0.6],
-  "Habitat / base":  [0.4, 0.4, 0.7, 0.3, 1.0, 0.9, 0.4, 1.0, 0.4, 0.5, 0.5],
+  Balanced:          [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+  "Rover mobility":  [0.4, 0.4, 1.0, 0.6, 0.1, 0.6, 0.2, 0.4, 0.2, 0.1, 0.3, 0.3],
+  Astrobiology:      [0.9, 0.9, 0.2, 0.1, 0.6, 0.5, 1.0, 0.3, 0.7, 0.9, 0.6, 0.6],
+  "Habitat / base":  [0.4, 0.4, 0.7, 0.3, 1.0, 0.9, 0.4, 0.6, 1.0, 0.4, 0.5, 0.5],
 };
 
 // Relative cost of scoring one criterion on one full-resolution cell. Used by
@@ -283,6 +298,7 @@ export const CRITERION_COST = {
   caves: 5,
   temperature: 1,
   aridity: 1,
+  dust: 1,
   ice: 2,
   salts: 3,
   periglacial: 5,

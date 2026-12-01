@@ -47,12 +47,12 @@ sys.path.insert(0, ROOT)
 from parsers.geo import lon_180  # noqa: E402
 
 MARS_RADIUS_KM = 3389.5
-CRITERIA_IDS = ["rocks", "chemistry", "topography", "bedforms", "caves", "temperature", "aridity", "ice", "salts", "periglacial", "gullies"]
+CRITERIA_IDS = ["rocks", "chemistry", "topography", "bedforms", "caves", "temperature", "aridity", "dust", "ice", "salts", "periglacial", "gullies"]
 CHEM_ELEMENTS = ["cl", "fe", "h2o", "k", "si", "th"]
-ALL_LAYERS = ["grs", "caves", "gullies", "mola", "mcs", "mcd"]
+ALL_LAYERS = ["grs", "caves", "gullies", "mola", "mcs", "mcd", "dust"]
 # which UI criteria each layer produces (used to keep the others when only some layers are rebuilt)
 LAYER_CRITERIA = {"grs": ["chemistry", "ice"], "caves": ["caves"], "gullies": ["periglacial", "gullies"],
-                  "mola": ["topography"], "mcs": ["temperature"], "mcd": ["aridity", "salts"]}
+                  "mola": ["topography"], "mcs": ["temperature"], "mcd": ["aridity", "salts"], "dust": ["dust"]}
 REGIONAL_LAYERS = {"mola", "mcs"}  # layers that --bbox restricts
 
 
@@ -318,6 +318,20 @@ def layer_mcd(raw, step, nlat, nlon, o):
     return f"MCD from {m.used} snapshot(s), {n} cells"
 
 
+def layer_dust(raw, step, nlat, nlon, o):
+    """Mean column dust optical depth from the Montabone climatology in data/real/montabone."""
+    from parsers.montabone import Montabone
+    m = Montabone()
+    n = 0
+    for idx in range(len(raw)):
+        lat, lon = cell_center(idx, step, nlon)
+        v = m.at(lat, lon)
+        if v is not None:
+            raw[idx]["dust_cdod"] = v
+            n += 1
+    return f"Montabone dust from {len(m.files)} file(s), {n} cells"
+
+
 # ------------------------------------------------------- row -> UI criterion value
 def ui_values(row):
     """Raw parser columns -> one value per UI criterion (mirrors tools/csv_to_ui_json.mjs)."""
@@ -337,6 +351,7 @@ def ui_values(row):
         "caves": caves,
         "temperature": c.get("mean_temperature_k"),
         "aridity": row.get("mcd_aridity"),
+        "dust": row.get("dust_cdod"),
         "ice": c.get("ice_consistency"),
         "salts": row.get("mcd_salts"),
         "periglacial": c.get("periglacial_landform_area"),
@@ -395,7 +410,7 @@ def main(argv=None):
         t0 = time.time()
         try:
             fn = {"grs": layer_grs, "caves": layer_caves, "gullies": layer_gullies,
-                  "mola": layer_mola, "mcs": layer_mcs, "mcd": layer_mcd}[name]
+                  "mola": layer_mola, "mcs": layer_mcs, "mcd": layer_mcd, "dust": layer_dust}[name]
             msg = fn(raw, args.step, nlat, nlon, args)
             built.append(name)
             log(f"[{name}] {msg} ({time.time() - t0:.1f}s)")
