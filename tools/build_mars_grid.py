@@ -22,9 +22,9 @@ Layers (each fills the raw columns the existing parsers use, then
 parsers.criteria.to_criteria turns them into criterion values, exactly like
 the anchor-region pipeline):
 
-    grs      Odyssey GRS 5x5 maps        -> geology (Cl, Fe, H2O, K, Si, Th), ice
+    grs      Odyssey GRS 5x5 maps        -> chemistry (Cl, Fe, H2O, K, Si, Th), ice
     caves    MGC3 cave candidates        -> caves
-    gullies  Noblet gullied hillslopes   -> periglacial (only inside the mapped bands)
+    gullies  Noblet gullied hillslopes   -> periglacial, gullies (only inside the mapped bands)
     mola     MOLA MEGDR topography       -> topography   (needs the .lbl/.img tiles)
     mcs      MCS DDR surface temperature -> temperature  (needs the DDR .TAB + .FMT)
 
@@ -47,11 +47,11 @@ sys.path.insert(0, ROOT)
 from parsers.geo import lon_180  # noqa: E402
 
 MARS_RADIUS_KM = 3389.5
-CRITERIA_IDS = ["geology", "topography", "caves", "temperature", "aridity", "ice", "salts", "periglacial"]
+CRITERIA_IDS = ["rocks", "chemistry", "topography", "bedforms", "caves", "temperature", "aridity", "ice", "salts", "periglacial", "gullies"]
 CHEM_ELEMENTS = ["cl", "fe", "h2o", "k", "si", "th"]
 ALL_LAYERS = ["grs", "caves", "gullies", "mola", "mcs", "mcd"]
 # which UI criteria each layer produces (used to keep the others when only some layers are rebuilt)
-LAYER_CRITERIA = {"grs": ["geology", "ice"], "caves": ["caves"], "gullies": ["periglacial"],
+LAYER_CRITERIA = {"grs": ["chemistry", "ice"], "caves": ["caves"], "gullies": ["periglacial", "gullies"],
                   "mola": ["topography"], "mcs": ["temperature"], "mcd": ["aridity", "salts"]}
 REGIONAL_LAYERS = {"mola", "mcs"}  # layers that --bbox restricts
 
@@ -330,7 +330,9 @@ def ui_values(row):
     tube = c.get("cave_tube_diameter")
     caves = tube if tube is not None else c.get("cave_skylight_pit")
     return {
-        "geology": geology,
+        "rocks": None,     # needs CRISM / TES mineral layers (readers exist; not wired into the grid yet)
+        "chemistry": geology,
+        "bedforms": None,  # no Mars bedform dataset loaded yet
         "topography": c.get("elevation"),
         "caves": caves,
         "temperature": c.get("mean_temperature_k"),
@@ -338,6 +340,7 @@ def ui_values(row):
         "ice": c.get("ice_consistency"),
         "salts": row.get("mcd_salts"),
         "periglacial": c.get("periglacial_landform_area"),
+        "gullies": c.get("gully_presence"),
     }
 
 
@@ -345,6 +348,8 @@ def old_value(old, idx, criterion):
     """A criterion's value from an existing grid file, looked up by column name (older files
     may lack newer columns, which then read as missing)."""
     cols = old.get("columns", [])
+    if criterion not in cols and criterion == "chemistry" and "geology" in cols:
+        criterion = "geology"          # the column was called geology before the 11-criteria split
     return old["points"][idx][cols.index(criterion)] if criterion in cols else None
 
 

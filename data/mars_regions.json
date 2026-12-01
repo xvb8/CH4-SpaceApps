@@ -2,12 +2,17 @@
  "note": "Real parsed data (data/parsed/mars_regions_criteria.csv). Missing criteria are null; the scorer skips them.",
  "source": "data/parsed/mars_regions_criteria.csv",
  "criteria": [
-  "geology",
+  "rocks",
+  "chemistry",
   "topography",
+  "bedforms",
   "caves",
   "temperature",
+  "aridity",
   "ice",
-  "periglacial"
+  "salts",
+  "periglacial",
+  "gullies"
  ],
  "regions": [
   {
@@ -17,12 +22,17 @@
    "lon": 77.58,
    "description": "Ancient delta and lake basin explored by Perseverance. Carbonates and clays.",
    "values": {
-    "geology": 6.9315,
+    "rocks": null,
+    "chemistry": 6.9315,
     "topography": null,
+    "bedforms": null,
     "caves": 0,
     "temperature": null,
+    "aridity": null,
     "ice": 0.01998,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -32,12 +42,17 @@
    "lon": 137.8,
    "description": "Mount Sharp layered sediments explored by Curiosity, with clays, sulfates and active dunes.",
    "values": {
-    "geology": 6.621666666666666,
+    "rocks": null,
+    "chemistry": 6.621666666666666,
     "topography": null,
+    "bedforms": null,
     "caves": 0,
     "temperature": null,
+    "aridity": null,
     "ice": 0.05683,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -47,12 +62,17 @@
    "lon": -5.5,
    "description": "Hematite blueberries and jarosite sulfates explored by Opportunity.",
    "values": {
-    "geology": 6.739333333333334,
+    "rocks": null,
+    "chemistry": 6.739333333333334,
     "topography": null,
+    "bedforms": null,
     "caves": 0,
     "temperature": null,
+    "aridity": null,
     "ice": 0.03645,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -62,12 +82,17 @@
    "lon": 117.5,
    "description": "Vast northern plain with scalloped terrain and buried ice.",
    "values": {
-    "geology": 6.000166666666666,
+    "rocks": null,
+    "chemistry": 6.000166666666666,
     "topography": null,
+    "bedforms": null,
     "caves": 0,
     "temperature": null,
+    "aridity": null,
     "ice": 0.04415,
-    "periglacial": 0
+    "salts": null,
+    "periglacial": 0,
+    "gullies": 0
    }
   },
   {
@@ -77,12 +102,17 @@
    "lon": 70.5,
    "description": "Deepest impact basin. Higher pressure, gullies and debris-covered glaciers.",
    "values": {
-    "geology": 4.998166666666667,
+    "rocks": null,
+    "chemistry": 4.998166666666667,
     "topography": null,
+    "bedforms": null,
     "caves": 0,
     "temperature": null,
+    "aridity": null,
     "ice": 0.05238,
-    "periglacial": 0
+    "salts": null,
+    "periglacial": 0,
+    "gullies": 0
    }
   },
   {
@@ -92,12 +122,17 @@
    "lon": -120.1,
    "description": "Tharsis shield volcano with lava tubes and cave skylights on its flanks.",
    "values": {
-    "geology": 5.666,
+    "rocks": null,
+    "chemistry": 5.666,
     "topography": null,
+    "bedforms": null,
     "caves": 250,
     "temperature": null,
+    "aridity": null,
     "ice": 0.034089999999999995,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -107,12 +142,17 @@
    "lon": -133.8,
    "description": "The tallest volcano in the Solar System, with basaltic flows and aureole deposits.",
    "values": {
-    "geology": 5.910833333333333,
+    "rocks": null,
+    "chemistry": 5.910833333333333,
     "topography": null,
+    "bedforms": null,
     "caves": 1,
     "temperature": null,
+    "aridity": null,
     "ice": 0.03453,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -122,12 +162,17 @@
    "lon": -71,
    "description": "Valles Marineris trough with thick layered sulfate deposits.",
    "values": {
-    "geology": 7.171500000000001,
+    "rocks": null,
+    "chemistry": 7.171500000000001,
     "topography": null,
+    "bedforms": null,
     "caves": 0,
     "temperature": null,
+    "aridity": null,
     "ice": 0.03795,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -137,12 +182,17 @@
    "lon": -16.5,
    "description": "Some of the richest phyllosilicate (clay) layers on Mars.",
    "values": {
-    "geology": 7.387666666666665,
+    "rocks": null,
+    "chemistry": 7.387666666666665,
     "topography": null,
+    "bedforms": null,
     "caves": 0,
     "temperature": null,
+    "aridity": null,
     "ice": 0.06683,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -152,12 +202,17 @@
    "lon": 75,
    "description": "Carbonate- and olivine-rich troughs near Syrtis Major.",
    "values": {
-    "geology": 7.46,
+    "rocks": null,
+    "chemistry": 7.46,
     "topography": null,
+    "bedforms": null,
     "caves": 0,
     "temperature": null,
+    "aridity": null,
     "ice": 0.03017,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -167,12 +222,17 @@
    "lon": 175.4,
    "description": "Columbia Hills hydrothermal silica found by Spirit.",
    "values": {
-    "geology": 8.639666666666667,
+    "rocks": null,
+    "chemistry": 8.639666666666667,
     "topography": null,
+    "bedforms": null,
     "caves": 0,
     "temperature": null,
+    "aridity": null,
     "ice": 0.09445,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -182,12 +242,17 @@
    "lon": -175.8,
    "description": "Shallow, near-surface ice sheets. A candidate site for crewed landings.",
    "values": {
-    "geology": 7.356833333333333,
+    "rocks": null,
+    "chemistry": 7.356833333333333,
     "topography": null,
+    "bedforms": null,
     "caves": 0,
     "temperature": null,
+    "aridity": null,
     "ice": 0.05011,
-    "periglacial": 0
+    "salts": null,
+    "periglacial": 0,
+    "gullies": 0
    }
   },
   {
@@ -197,12 +262,17 @@
    "lon": -125.7,
    "description": "Polygonal ground with excavated water ice and perchlorate salts.",
    "values": {
-    "geology": 0.49650000000000005,
+    "rocks": null,
+    "chemistry": 0.49650000000000005,
     "topography": null,
+    "bedforms": null,
     "caves": 0,
     "temperature": null,
+    "aridity": null,
     "ice": null,
-    "periglacial": 0
+    "salts": null,
+    "periglacial": 0,
+    "gullies": 0
    }
   },
   {
@@ -212,12 +282,17 @@
    "lon": -165,
    "description": "Ancient highlands with widespread chloride salt deposits.",
    "values": {
-    "geology": 6.171499999999999,
+    "rocks": null,
+    "chemistry": 6.171499999999999,
     "topography": null,
+    "bedforms": null,
     "caves": 0,
     "temperature": null,
+    "aridity": null,
     "ice": 0.02806,
-    "periglacial": 0.00003378191921488927
+    "salts": null,
+    "periglacial": 0.00003378191921488927,
+    "gullies": 1
    }
   },
   {
@@ -227,12 +302,17 @@
    "lon": 12.9,
    "description": "A giant dune with seasonal frost-driven gullies.",
    "values": {
-    "geology": 5.9815000000000005,
+    "rocks": null,
+    "chemistry": 5.9815000000000005,
     "topography": null,
+    "bedforms": null,
     "caves": 0,
     "temperature": null,
+    "aridity": null,
     "ice": 0.03165,
-    "periglacial": 0.00016581484624826105
+    "salts": null,
+    "periglacial": 0.00016581484624826105,
+    "gullies": 1
    }
   },
   {
@@ -242,12 +322,17 @@
    "lon": -170,
    "description": "Circumpolar gypsum-rich dune sea.",
    "values": {
-    "geology": 0.0835,
+    "rocks": null,
+    "chemistry": 0.0835,
     "topography": null,
+    "bedforms": null,
     "caves": 0,
     "temperature": null,
+    "aridity": null,
     "ice": null,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -257,12 +342,17 @@
    "lon": 69.5,
    "description": "Dark basaltic volcanic plateau.",
    "values": {
-    "geology": 6.270833333333333,
+    "rocks": null,
+    "chemistry": 6.270833333333333,
     "topography": null,
+    "bedforms": null,
     "caves": 0,
     "temperature": null,
+    "aridity": null,
     "ice": 0.021339999999999998,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -272,12 +362,17 @@
    "lon": 160,
    "description": "South polar layered deposits with a CO₂ and water ice cap.",
    "values": {
-    "geology": 0.29900000000000004,
+    "rocks": null,
+    "chemistry": 0.29900000000000004,
     "topography": null,
+    "bedforms": null,
     "caves": 0,
     "temperature": null,
+    "aridity": null,
     "ice": null,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -287,12 +382,17 @@
    "lon": 147,
    "description": "Volcanic province with young lava flows and collapse pits.",
    "values": {
-    "geology": 6.737166666666666,
+    "rocks": null,
+    "chemistry": 6.737166666666666,
     "topography": null,
+    "bedforms": null,
     "caves": 100,
     "temperature": null,
+    "aridity": null,
     "ice": 0.06284,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   }
  ]

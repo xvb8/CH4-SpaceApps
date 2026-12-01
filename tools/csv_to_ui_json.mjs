@@ -5,15 +5,18 @@
 //   data/mars_regions.json  { criteria, regions: [{ id, name, lat, lon, description, values: { <criterion>: <number|null> } }] }
 //
 // CSV columns in data/parsed/*_criteria.csv are raw sub-measurements (K, m, wt%, 0-1).
-// The UI's 8 criteria (js/criteria.js CRITERIA) need one aggregate per criterion in the
+// The UI's 11 criteria (js/criteria.js CRITERIA) need one aggregate per criterion in the
 // native units expected by the matching scoring rule (js/criteria.js RULES):
 //
-//   geology      basic         mean of chemical_composition_{cl,fe,h2o,k,si,th}  (wt%)
+//   rocks        basic         (no parsed source yet -> null)
+//   chemistry    basic         mean of chemical_composition_{cl,fe,h2o,k,si,th}  (wt%)
 //   topography   gap(1000 m)   elevation                                          (meters)
 //   caves        basicLog      cave_tube_diameter if present, else cave_skylight_pit (presence)
 //   temperature  gap(10 K)     mean_temperature_k                                 (Kelvin)
 //   ice          fraction      ice_consistency                                    (0–1)
 //   periglacial  fraction      periglacial_landform_area                          (0–1)
+//   gullies      match         gully_presence                                      (0/1)
+//   bedforms     basic         (no parsed source yet -> null)
 //
 // Site / region metadata (id, country, description) is preserved from the existing
 // data/earth_sites.json and data/mars_regions.json so the detail cards keep their copy.
@@ -35,11 +38,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 // ---- UI criteria order (must match js/criteria.js CRITERIA_IDS) -------------
 const CRITERIA_IDS = [
-  "geology", "topography", "caves",
-  "temperature", "aridity", "ice", "salts", "periglacial",
+  "rocks", "chemistry", "topography", "bedforms", "caves",
+  "temperature", "aridity", "ice", "salts", "periglacial", "gullies",
 ];
 
-// Chemistry elements that feed `geology`. Thorium is in ppm in the CSV, the
+// Chemistry elements that feed `chemistry`. Thorium is in ppm in the CSV, the
 // others in wt%; `basic` is scale-free (smaller/larger ratio) so mixing units
 // after averaging is fine for a single aggregate — individual element scoring
 // is still available through the CLI (run_scoring.py).
@@ -97,14 +100,17 @@ function rowToValues(row) {
   // to the 0/1 skylight-pit marker which basicLog(log10(x+1)) still handles.
   const caves = tubeDiameter != null ? tubeDiameter : skylight;
   return {
-    geology: chem,
+    rocks: null,   // minerals (CRISM/TES): no parsed values yet -> n/a, skipped by the scorer
+    chemistry: chem,
     topography: num(row.elevation),
+    bedforms: null, // no bedform dataset parsed yet -> n/a
     caves,
     temperature: num(row.mean_temperature_k),
     aridity: null, // not parsed yet (Mars: Mars Climate Database) -> n/a, skipped by the scorer
     ice: num(row.ice_consistency),
     salts: null,   // not parsed yet (Mars: Mars Climate Database) -> n/a, skipped by the scorer
     periglacial: num(row.periglacial_landform_area),
+    gullies: num(row.gully_presence),
   };
 }
 

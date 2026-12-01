@@ -17,7 +17,7 @@ Layers (what feeds what):
               deliquescence point above its eutectic T; the same salt table as parsers/mcd.py).
               Needs a CDS key (CDS_API_KEY or ~/.cdsapirc) + xarray zarr fsspec; cached per cell
               in data/real/era5/grid_cache.json. NOT TESTED against the live store.
-No continuous global Earth source is wired for geology, caves or ice yet; those columns stay null.
+No continuous global Earth source is wired for rocks, chemistry, bedforms, caves, ice or gullies yet; those columns stay null.
 
     python tools/build_earth_grid.py --layers permafrost          # local file only
     python tools/build_earth_grid.py --layers power --fetch       # ~one request per land cell
@@ -39,7 +39,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-CRITERIA_IDS = ["geology", "topography", "caves", "temperature", "aridity", "ice", "salts", "periglacial"]
+CRITERIA_IDS = ["rocks", "chemistry", "topography", "bedforms", "caves", "temperature", "aridity", "ice", "salts", "periglacial", "gullies"]
 ALL_LAYERS = ["power", "permafrost", "era5"]
 LAYER_CRITERIA = {"power": ["temperature", "topography"], "permafrost": ["periglacial"], "era5": ["aridity", "salts"]}
 POWER_DIR = os.path.join(ROOT, "data", "real", "nasa_power", "grid")

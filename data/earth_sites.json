@@ -2,12 +2,17 @@
  "note": "Real parsed data (data/parsed/earth_sites_criteria.csv). Missing criteria are null; the scorer skips them.",
  "source": "data/parsed/earth_sites_criteria.csv",
  "criteria": [
-  "geology",
+  "rocks",
+  "chemistry",
   "topography",
+  "bedforms",
   "caves",
   "temperature",
+  "aridity",
   "ice",
-  "periglacial"
+  "salts",
+  "periglacial",
+  "gullies"
  ],
  "sites": [
   {
@@ -18,12 +23,17 @@
    "lon": -69.92,
    "description": "The driest non-polar desert on Earth. Hyper-arid soils, nitrate and perchlorate salts and extreme UV make it a classic analog for Martian soil chemistry and life detection.",
    "values": {
-    "geology": 7.208333333333333,
+    "rocks": null,
+    "chemistry": 7.208333333333333,
     "topography": 1261,
+    "bedforms": null,
     "caves": null,
     "temperature": 290.21999999999997,
+    "aridity": null,
     "ice": 0.012,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -34,12 +44,17 @@
    "lon": 161.85,
    "description": "Ice-free polar desert with katabatic winds, sublimating ground ice, polygonal terrain and briny ponds. One of the closest climate analogs to Mars.",
    "values": {
-    "geology": 6.930000000000001,
+    "rocks": null,
+    "chemistry": 6.930000000000001,
     "topography": 1138.8,
+    "bedforms": null,
     "caves": null,
     "temperature": 245.92,
+    "aridity": null,
     "ice": 0.004,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -50,12 +65,17 @@
    "lon": 161.19,
    "description": "A calcium-chloride brine pond that stays liquid down to about −50 °C. Water tracks feeding it are a model for deliquescence-driven brines on Mars.",
    "values": {
-    "geology": 6.816666666666666,
+    "rocks": null,
+    "chemistry": 6.816666666666666,
     "topography": 1416.84,
+    "bedforms": null,
     "caves": null,
     "temperature": 243.27999999999997,
+    "aridity": null,
     "ice": 0.025,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -66,12 +86,17 @@
    "lon": -89.68,
    "description": "A 23 km impact crater in a polar desert. Home of the NASA Haughton-Mars Project for testing rovers, suits and field operations.",
    "values": {
-    "geology": 2.8049999999999997,
+    "rocks": null,
+    "chemistry": 2.8049999999999997,
     "topography": 173.12,
+    "bedforms": null,
     "caves": null,
     "temperature": 258.72999999999996,
+    "aridity": null,
     "ice": 0.035,
-    "periglacial": 1
+    "salts": null,
+    "periglacial": 1,
+    "gullies": null
    }
   },
   {
@@ -82,12 +107,17 @@
    "lon": -6.55,
    "description": "Acidic, iron-rich river with jarosite and other sulfates that mirror the sulfate deposits seen at Meridiani Planum.",
    "values": {
-    "geology": 9.459999999999999,
+    "rocks": null,
+    "chemistry": 9.459999999999999,
     "topography": 187.78,
+    "bedforms": null,
     "caves": null,
     "temperature": 291.15999999999997,
+    "aridity": null,
     "ice": 0.08,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -98,12 +128,17 @@
    "lon": -155.47,
    "description": "High-altitude basaltic volcano with palagonitic, Mars-like regolith, strong UV and thin air. Used for in-situ resource utilization (ISRU) and rover tests.",
    "values": {
-    "geology": 5.52,
+    "rocks": null,
+    "chemistry": 5.52,
     "topography": 635.57,
+    "bedforms": null,
     "caves": null,
     "temperature": 294.04999999999995,
+    "aridity": null,
     "ice": 0.003,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -114,12 +149,17 @@
    "lon": -155.33,
    "description": "Basaltic tephra plains, fresh lava flows and skylit lava tubes. A strong analog for volcanic terrain and caves on Mars.",
    "values": {
-    "geology": 5.555,
+    "rocks": null,
+    "chemistry": 5.555,
     "topography": 1144.66,
+    "bedforms": null,
     "caves": null,
     "temperature": 291.33,
+    "aridity": null,
     "ice": 0.005,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -130,12 +170,17 @@
    "lon": -16.83,
    "description": "One of the youngest flood basalts on Earth, with glacial outwash and black basaltic sand dunes, much like Martian volcanic plains.",
    "values": {
-    "geology": 5.403333333333333,
+    "rocks": null,
+    "chemistry": 5.403333333333333,
     "topography": 801.56,
+    "bedforms": null,
     "caves": null,
     "temperature": 270.31,
+    "aridity": null,
     "ice": 0.003,
-    "periglacial": 0.04769638228333146
+    "salts": null,
+    "periglacial": 0.04769638228333146,
+    "gullies": null
    }
   },
   {
@@ -146,12 +191,17 @@
    "lon": 13.32,
    "description": "Arctic volcanic center with carbonate globules similar to those in Martian meteorite ALH84001. Used as an AMASE test site.",
    "values": {
-    "geology": 5.771666666666667,
+    "rocks": null,
+    "chemistry": 5.771666666666667,
     "topography": 343.29,
+    "bedforms": null,
     "caves": null,
     "temperature": 265.53,
+    "aridity": null,
     "ice": 0.02,
-    "periglacial": 0.9411578801139125
+    "salts": null,
+    "periglacial": 0.9411578801139125,
+    "gullies": null
    }
   },
   {
@@ -162,12 +212,17 @@
    "lon": -110.79,
    "description": "Red Jurassic mudstones, clays and gypsum near the Mars Society habitat used for long-duration crew simulations.",
    "values": {
-    "geology": 7.123333333333334,
+    "rocks": null,
+    "chemistry": 7.123333333333334,
     "topography": 1659.66,
+    "bedforms": null,
     "caves": null,
     "temperature": 284.9,
+    "aridity": null,
     "ice": 0.01,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -178,12 +233,17 @@
    "lon": -115.7,
    "description": "Tall booming sand dunes and desert pavement. Used to test rover traction and dune morphology.",
    "values": {
-    "geology": 7.055,
+    "rocks": null,
+    "chemistry": 7.055,
     "topography": 1013.92,
+    "bedforms": null,
     "caves": null,
     "temperature": 290.75,
+    "aridity": null,
     "ice": 0.003,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -194,12 +254,17 @@
    "lon": -116.77,
    "description": "Salt pans, evaporites and extreme heat below sea level, with Mars Hill and ancient lake beds nearby.",
    "values": {
-    "geology": 7.483333333333334,
+    "rocks": null,
+    "chemistry": 7.483333333333334,
     "topography": 781.22,
+    "bedforms": null,
     "caves": null,
     "temperature": 292.35999999999996,
+    "aridity": null,
     "ice": 0.02,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -210,12 +275,17 @@
    "lon": 15.29,
    "description": "Giant star and linear dunes with fog-fed moisture, comparable to the large Martian dune fields.",
    "values": {
-    "geology": 7.2700000000000005,
+    "rocks": null,
+    "chemistry": 7.2700000000000005,
     "topography": 380.51,
+    "bedforms": null,
     "caves": null,
     "temperature": 294.14,
+    "aridity": null,
     "ice": 0.002,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -226,12 +296,17 @@
    "lon": -13.75,
    "description": "Barren basaltic lava fields, cinder cones and lava tubes. Used by the ESA PANGAEA geology training course.",
    "values": {
-    "geology": 5.555,
+    "rocks": null,
+    "chemistry": 5.555,
     "topography": 26.63,
+    "bedforms": null,
     "caves": null,
     "temperature": 293.27,
+    "aridity": null,
     "ice": 0.006,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -242,12 +317,17 @@
    "lon": 119.42,
    "description": "3.5 billion-year-old stromatolites and hydrothermal silica: a reference for searching ancient Martian rocks for biosignatures.",
    "values": {
-    "geology": 6.025000000000001,
+    "rocks": null,
+    "chemistry": 6.025000000000001,
     "topography": 175.37,
+    "bedforms": null,
     "caves": null,
     "temperature": 300.65,
+    "aridity": null,
     "ice": 0.015,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -258,12 +338,17 @@
    "lon": 76.51,
    "description": "A young impact crater in Deccan basalt with a saline, alkaline lake. A rare basalt-hosted impact analog.",
    "values": {
-    "geology": 5.906666666666667,
+    "rocks": null,
+    "chemistry": 5.906666666666667,
     "topography": 530.02,
+    "bedforms": null,
     "caves": null,
     "temperature": 299.10999999999996,
+    "aridity": null,
     "ice": 0.01,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -274,12 +359,17 @@
    "lon": 40.3,
    "description": "Hyper-acidic, hypersaline hydrothermal field with sulfur, iron oxides and potash salts. An extreme habitability test bed.",
    "values": {
-    "geology": 8.299999999999999,
+    "rocks": null,
+    "chemistry": 8.299999999999999,
     "topography": 1063.31,
+    "bedforms": null,
     "caves": null,
     "temperature": 299.10999999999996,
+    "aridity": null,
     "ice": 0.03,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -290,12 +380,17 @@
    "lon": 92,
    "description": "High, cold, hyper-arid playa with chlorides, sulfates and wind-carved yardangs, very similar to Martian evaporite basins.",
    "values": {
-    "geology": 6.666666666666667,
+    "rocks": null,
+    "chemistry": 6.666666666666667,
     "topography": 2913.07,
+    "bedforms": null,
     "caves": null,
     "temperature": 276.72999999999996,
+    "aridity": null,
     "ice": 0.015,
-    "periglacial": 0.9847872340425532
+    "salts": null,
+    "periglacial": 0.9847872340425532,
+    "gullies": null
    }
   },
   {
@@ -306,12 +401,17 @@
    "lon": -121.51,
    "description": "More than 700 lava tube caves with ice deposits and skylights. Used for cave robotics and subsurface life detection.",
    "values": {
-    "geology": 5.971666666666667,
+    "rocks": null,
+    "chemistry": 5.971666666666667,
     "topography": 1446.8,
+    "bedforms": null,
     "caves": null,
     "temperature": 281.97999999999996,
+    "aridity": null,
     "ice": 0.008,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -322,12 +422,17 @@
    "lon": -113.52,
    "description": "Basaltic fissure eruptions, spatter cones and lava tubes. Used in NASA's FINESSE and BASALT field campaigns.",
    "values": {
-    "geology": 5.721666666666667,
+    "rocks": null,
+    "chemistry": 5.721666666666667,
     "topography": 1891.71,
+    "bedforms": null,
     "caves": null,
     "temperature": 278.84,
+    "aridity": null,
     "ice": 0.006999999999999999,
-    "periglacial": 0.0019166666666666668
+    "salts": null,
+    "periglacial": 0.0019166666666666668,
+    "gullies": null
    }
   },
   {
@@ -338,12 +443,17 @@
    "lon": -90.35,
    "description": "Perennial sub-zero hypersaline spring flowing through permafrost, an analog for brines and methane seeps on Mars.",
    "values": {
-    "geology": 6.016666666666666,
+    "rocks": null,
+    "chemistry": 6.016666666666666,
     "topography": 605.81,
+    "bedforms": null,
     "caves": null,
     "temperature": 255.67999999999998,
+    "aridity": null,
     "ice": 0.05,
-    "periglacial": 1
+    "salts": null,
+    "periglacial": 1,
+    "gullies": null
    }
   },
   {
@@ -354,12 +464,17 @@
    "lon": -67.49,
    "description": "The world's largest salt flat, at 3,650 m. Evaporite crusts, high UV and polygonal salt ridges.",
    "values": {
-    "geology": 6.25,
+    "rocks": null,
+    "chemistry": 6.25,
     "topography": 3692.19,
+    "bedforms": null,
     "caves": null,
     "temperature": 280.63,
+    "aridity": null,
     "ice": 0.02,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -370,12 +485,17 @@
    "lon": -106.33,
    "description": "Gypsum dune field, the largest on Earth, analogous to the sulfate-rich dunes around the Martian north pole.",
    "values": {
-    "geology": 1.62,
+    "rocks": null,
+    "chemistry": 1.62,
     "topography": 1450.29,
+    "bedforms": null,
     "caves": null,
     "temperature": 289.47999999999996,
+    "aridity": null,
     "ice": 0.08,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -386,12 +506,17 @@
    "lon": 160.33,
    "description": "Active basaltic volcano with fumarolic minerals, lava tubes and snowfields. A cold volcanic analog.",
    "values": {
-    "geology": 6.096666666666667,
+    "rocks": null,
+    "chemistry": 6.096666666666667,
     "topography": 992.09,
+    "bedforms": null,
     "caves": null,
     "temperature": 267.67999999999995,
+    "aridity": null,
     "ice": 0.008,
-    "periglacial": 0.18658672259711837
+    "salts": null,
+    "periglacial": 0.18658672259711837,
+    "gullies": null
    }
   },
   {
@@ -402,12 +527,17 @@
    "lon": 35.42,
    "description": "Red sandstone desert used as a Mars film set and for Austrian Space Forum (ÖWF) AMADEE analog missions.",
    "values": {
-    "geology": 7.170000000000001,
+    "rocks": null,
+    "chemistry": 7.170000000000001,
     "topography": 1076.35,
+    "bedforms": null,
     "caves": null,
     "temperature": 291.27,
+    "aridity": null,
     "ice": 0.004,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -418,12 +548,17 @@
    "lon": 59,
    "description": "Among the hottest surfaces on Earth, with giant wind-sculpted yardangs like those of the Medusae Fossae Formation.",
    "values": {
-    "geology": null,
+    "rocks": null,
+    "chemistry": null,
     "topography": 400.86,
+    "bedforms": null,
     "caves": null,
     "temperature": 299.32,
+    "aridity": null,
     "ice": null,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -434,12 +569,17 @@
    "lon": -16.64,
    "description": "High volcanic caldera used to test ExoMars instruments, with basaltic and phonolitic lavas and clear, high-UV skies.",
    "values": {
-    "geology": 7.4750000000000005,
+    "rocks": null,
+    "chemistry": 7.4750000000000005,
     "topography": 138.18,
+    "bedforms": null,
     "caves": null,
     "temperature": 293.31,
+    "aridity": null,
     "ice": 0.008,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -450,12 +590,17 @@
    "lon": -113.5,
    "description": "Maar craters, cinder cones and lava fields bordering the Gran Desierto dune sea. Apollo astronauts trained here.",
    "values": {
-    "geology": 5.739999999999999,
+    "rocks": null,
+    "chemistry": 5.739999999999999,
     "topography": 197.65,
+    "bedforms": null,
     "caves": null,
     "temperature": 295.63,
+    "aridity": null,
     "ice": 0.005,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -466,12 +611,17 @@
    "lon": -3.97,
    "description": "Star dunes beside hamada plains and evaporites. Used for ESA and Mars rover field testing.",
    "values": {
-    "geology": 7.303333333333334,
+    "rocks": null,
+    "chemistry": 7.303333333333334,
     "topography": 827.73,
+    "bedforms": null,
     "caves": null,
     "temperature": 294.26,
+    "aridity": null,
     "ice": 0.002,
-    "periglacial": null
+    "salts": null,
+    "periglacial": null,
+    "gullies": null
    }
   },
   {
@@ -482,12 +632,17 @@
    "lon": -156.79,
    "description": "Ice-wedge polygons on continuous permafrost that closely resemble the patterned ground at the Phoenix landing site.",
    "values": {
-    "geology": 9.508333333333333,
+    "rocks": null,
+    "chemistry": 9.508333333333333,
     "topography": 0.54,
+    "bedforms": null,
     "caves": null,
     "temperature": 264.58,
+    "aridity": null,
     "ice": 0.25,
-    "periglacial": 1
+    "salts": null,
+    "periglacial": 1,
+    "gullies": null
    }
   }
  ]

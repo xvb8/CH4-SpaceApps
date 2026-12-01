@@ -28,9 +28,9 @@ export const RULES = {
 
 export const CRITERIA = [
   {
-    id: "geology",
-    name: "Geology and minerals",
-    short: "Geology",
+    id: "rocks",
+    name: "Rocks and minerals",
+    short: "Rocks",
     category: "rocks",
     rule: { type: "basic" },
     parts: [
@@ -39,13 +39,27 @@ export const CRITERIA = [
       { name: "Sulfates", rule: { type: "basic" } },
       { name: "Carbonates", rule: { type: "basic" } },
       { name: "Silica / evaporites", rule: { type: "basic" } },
+    ],
+    measures: ["Basaltic", "Phyllosilicates / clay", "Sulfates", "Carbonates", "Silica / evaporites"],
+    earth: ["ASTER-GED AG100", "EMIT L2B V002"],
+    mars: ["CRISM MTRDR", "TES mineral maps"],
+    note: "Carbonates occur in only a few Mars regions, mainly Nili Fossae.",
+    rationale: "Mineral makeup affects how instruments and drills behave and shapes the materials and design of Mars equipment.",
+  },
+  {
+    id: "chemistry",
+    name: "Chemical composition",
+    short: "Chemistry",
+    category: "rocks",
+    rule: { type: "basic" },
+    parts: [
       { name: "Chemical composition: Cl, Fe, H₂O, K, Si, Th (Th in ppm)", rule: { type: "basic" } },
     ],
-    measures: ["Basaltic", "Phyllosilicates / clay", "Sulfates", "Carbonates", "Silica / evaporites", "Chemical composition (Cl, Fe, H₂O, K, Si, Th)"],
-    earth: ["ASTER-GED AG100", "EMIT L2B V002"],
-    mars: ["CRISM MTRDR", "TES mineral maps", "Odyssey GRS"],
-    note: "Carbonates occur in only a few Mars regions, mainly Nili Fossae.",
-    rationale: "Mineral chemistry affects how instruments and drills behave and shapes the materials and design of Mars equipment.",
+    measures: ["Cl, Fe, H₂O, K, Si, Th"],
+    earth: ["Curated bulk-chemistry table", "Country radiometric surveys (NURE, NGSA)"],
+    mars: ["Odyssey GRS"],
+    note: "Mars values are the mean of the six GRS elements; a cell needs all six to be scored.",
+    rationale: "Surface chemistry sets the soil and dust a Mars crew would handle and the resources it could extract.",
   },
   {
     // Real data: topography value is elevation in meters (data/parsed/*.csv →
@@ -67,6 +81,21 @@ export const CRITERIA = [
     mars: ["MOLA MEGDR, 128 px/°"],
     note: "Elevation is compared directly: Mars against the areoid, Earth against sea level.",
     rationale: "Terrain affects descent and landing, and whether a location is a plausible landing site or base.",
+  },
+  {
+    id: "bedforms",
+    name: "Bedform size and spacing",
+    short: "Bedforms",
+    category: "terrain",
+    rule: { type: "basic" },
+    parts: [
+      { name: "Bedform size / spacing", rule: { type: "basic" } },
+    ],
+    measures: ["Bedform size and spacing"],
+    earth: ["Sentinel-2", "Landsat"],
+    mars: ["HiRISE", "CTX"],
+    note: "Some large Mars ripples have no Earth equivalent.",
+    rationale: "Wind-blown sand wears rovers down and reduces the irradiance reaching solar panels.",
   },
   {
     id: "caves",
@@ -170,22 +199,39 @@ export const CRITERIA = [
   },
   {
     id: "periglacial",
-    name: "Periglacial ground and gullies",
+    name: "Periglacial landform area",
     short: "Periglacial",
     category: "water",
     rule: { type: "fraction" },
     parts: [
       { name: "Periglacial landform area (fraction of cell)", rule: { type: "fraction" } },
+    ],
+    measures: ["Periglacial landform area"],
+    earth: ["ESA CCI Permafrost (extent)", "Permafrost Discovery Gateway ice-wedge polygons"],
+    mars: ["Global map of gullied hillslopes (Noblet et al.)", "HiRISE", "CTX"],
+    note: "Mars gullied terrain occurs only at 26–83°S and 28–76°N.",
+    rationale: "Freeze–thaw landforms point to where ground ice is present.",
+    coverage: {
+      earth: [{ latMin: 25, latMax: 90 }],
+      mars: [{ latMin: 28, latMax: 76 }, { latMin: -83, latMax: -26 }],
+    },
+  },
+  {
+    id: "gullies",
+    name: "Gully presence",
+    short: "Gullies",
+    category: "water",
+    rule: { type: "match" },
+    parts: [
       { name: "Gully presence", rule: { type: "match" } },
     ],
-    measures: ["Periglacial landform area", "Gully presence"],
-    earth: ["Permafrost Discovery Gateway ice-wedge polygons"],
+    measures: ["Gully presence"],
+    earth: [],
     mars: ["Global map of gullied hillslopes (Noblet et al.)", "HiRISE", "CTX"],
-    note: "Mars gullies occur only at 26–83°S and 28–76°N.",
-    rationale: "Freeze–thaw landforms point to where ground ice is present.",
-    // PDG ice-wedge polygons span the pan-Arctic; Mars gullies: two mid-latitude bands.
+    note: "No Earth gully dataset is loaded yet, so this criterion is skipped for Earth locations.",
+    rationale: "Gullies suggest recent flowing material, which matters for where liquid water or brines could occur.",
     coverage: {
-      earth: [{ latMin: 50, latMax: 90 }],
+      earth: [],
       mars: [{ latMin: 28, latMax: 76 }, { latMin: -83, latMax: -26 }],
     },
   },
@@ -219,10 +265,10 @@ export function inCoverage(criterion, side, lat, lon) {
 // Slider presets (importance 0-1), in CRITERIA order.
 // Order: geology, topography, caves, temperature, aridity, ice, salts, periglacial
 export const PRESETS = {
-  Balanced:          [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
-  "Rover mobility":  [0.4, 1.0, 0.1, 0.6, 0.2, 0.2, 0.1, 0.3],
-  Astrobiology:      [0.9, 0.2, 0.6, 0.5, 1.0, 0.7, 0.9, 0.6],
-  "Habitat / base":  [0.4, 0.7, 1.0, 0.9, 0.4, 1.0, 0.4, 0.5],
+  Balanced:          [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+  "Rover mobility":  [0.4, 0.4, 1.0, 0.6, 0.1, 0.6, 0.2, 0.2, 0.1, 0.3, 0.3],
+  Astrobiology:      [0.9, 0.9, 0.2, 0.1, 0.6, 0.5, 1.0, 0.7, 0.9, 0.6, 0.6],
+  "Habitat / base":  [0.4, 0.4, 0.7, 0.3, 1.0, 0.9, 0.4, 1.0, 0.4, 0.5, 0.5],
 };
 
 // Relative cost of scoring one criterion on one full-resolution cell. Used by
@@ -230,14 +276,17 @@ export const PRESETS = {
 // expensive datasets only get opened for cells that still have a chance of
 // landing in the top-K). Mirrors CRITERION_COST in analog_search.py.
 export const CRITERION_COST = {
-  geology: 3,
+  rocks: 3,
+  chemistry: 3,
   topography: 1,
+  bedforms: 3,
   caves: 5,
   temperature: 1,
   aridity: 1,
   ice: 2,
   salts: 3,
   periglacial: 5,
+  gullies: 1,
 };
 
 // Hard filters: criterion id -> minimum similarity in [0, 1]. A cell is

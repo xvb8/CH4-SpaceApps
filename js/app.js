@@ -618,7 +618,7 @@ function setupChartControls() {
     sel.value = value;
   };
   fill($("#metricSelect"), "total");
-  fill($("#scatterX"), "geology");
+  fill($("#scatterX"), "chemistry");
   fill($("#scatterY"), "total");
   $("#metricSelect").addEventListener("change", () => state.result && drawMetric(state.result.sites, $("#metricSelect").value, state.selectedId));
   ["#scatterX", "#scatterY"].forEach((id) => $(id).addEventListener("change", () => {
