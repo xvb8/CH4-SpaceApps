@@ -78,7 +78,13 @@ def open_store(product: str, variant: str):
     ds = xr.open_zarr(
         url,
         consolidated=True,
-        storage_options={"headers": {"Authorization": f"Bearer {key}"}},
+        storage_options={"headers": {
+            "Authorization": f"Bearer {key}",
+            # The gateway rejects aiohttp's default User-Agent with 403
+            # while accepting requests' one, so send an ordinary UA.
+            "User-Agent": "python-requests/2.32.3",
+            "Accept": "*/*",
+        }},
     )
     return ds, url
 

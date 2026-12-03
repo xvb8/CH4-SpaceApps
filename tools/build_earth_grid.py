@@ -259,6 +259,9 @@ def main(argv=None):
         row = [sig(v.get(k)) for k in CRITERIA_IDS]
         if any(x is not None for x in row):
             pts.append([lat, lon, *row])
+    if not pts:
+        log("\nNothing was built and there is no earlier grid to keep; not writing an empty file.")
+        return
     os.makedirs(os.path.dirname(o.out), exist_ok=True)
     json.dump({"note": "Real Earth data sampled per land cell by tools/build_earth_grid.py; null = no source/data, skipped by the scorer.",
                "step_deg": o.step, "columns": ["lat", "lon", *CRITERIA_IDS], "points": pts},
