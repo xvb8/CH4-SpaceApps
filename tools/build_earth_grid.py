@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import numpy as np
 import os
 import sys
 import time
@@ -177,13 +178,17 @@ def layer_era5(cells, o):
     if o.fetch and todo:
         import era5_arco as E
         ds, _ = E.open_store("surface", "geo")
-        ds = ds[["t2m", "d2m", "tcwv"]].sel(time=slice("2020-01-01", "2020-12-31")).isel(time=slice(None, None, o.era5_step))
+        ds = ds[["t2m", "d2m"]].sel(time=slice("2020-01-01", "2020-12-31")).isel(time=slice(None, None, o.era5_step))
         os.makedirs(os.path.dirname(ERA5_CACHE), exist_ok=True)
         log(f"  era5: reading {len(todo)} of {len(cells)} cells (resumable; Ctrl-C keeps what is cached)")
         for i, c in enumerate(todo, 1):
             try:
                 d = E.select(ds, None, point=(c[0], c[1])).load()
-                T, Td, W = (d[v].values.ravel() for v in ("t2m", "d2m", "tcwv"))
+                T, Td = (d[v].values.ravel() for v in ("t2m", "d2m"))
+                # The ARCO single-level store has no tcwv, so the water vapour column (kg/m2)
+                # is estimated from the 2 m dewpoint with Reitan's (1963) fit:
+                # ln W[cm] = 0.1133 + 0.0393 * Td[degC]; 1 cm = 10 kg/m2. A proxy, not a measurement.
+                W = 10.0 * np.exp(0.1133 + 0.0393 * (Td - 273.15))
                 fl = [mcd.salt_flags(p_water(td) / mcd.p_ice(t), t) for t, td in zip(T, Td)]
                 per = [sum(f[n] for f in fl) / len(fl) for n in mcd.SALTS]
                 union = sum(any(f.values()) for f in fl) / len(fl)
