@@ -180,7 +180,7 @@ function renderCriteria() {
           <dl>
             <dt>Earth</dt><dd>${c.earth.map(esc).join("<br>")}</dd>
             <dt>Mars</dt><dd>${c.mars.map(esc).join("<br>")}</dd>
-            <dt>Rule</dt><dd>${(c.parts || [{ name: c.name, rule: c.rule }]).map((p) => `${esc(p.name)}: ${esc(RULES[p.rule.type].label)}`).join("<br>")}</dd>
+            <dt>Rule</dt><dd>${(c.parts || [{ name: c.name, rule: c.rule }]).map((p) => `${esc(p.name)}: ${p.scored === false ? "not scored yet" : esc(RULES[p.rule.type].label)}`).join("<br>")}</dd>
           </dl>
           ${c.note ? `<p class="crit-note">${esc(c.note)}</p>` : ""}
         </div>`;
@@ -438,6 +438,10 @@ function runAnalysis({ quiet = false } = {}) {
     searchRes = prunedSearch(grid, state.pyramid, target, fw.weights, CRITERIA, { topK: 5 });
   }
   const top = topN(scoredSites, 5);
+  // The pruned search is exact, so it must agree with scoring every cell; flag it if it ever does not.
+  if (searchRes.top && searchRes.top.some((r, i) => grid[r.index].id !== top[i]?.id && Math.abs(r.total - top[i]?.total) > 1e-9)) {
+    console.warn("Pruned search and full scoring disagree on the top 5", searchRes.top.map((r) => grid[r.index].id), top.map((t) => t.id));
+  }
   state.result = {
     scored, means: fw.means, spread: fw.spread, weights: fw.weights,
     sites: scoredSites, top, search: searchRes.stats,
@@ -585,7 +589,7 @@ function renderDetail() {
       <div class="view" data-kind="ground"><div class="view-img"><img alt="Ground-level view near ${esc(title)}" /></div></div>
       <div class="view" data-kind="satellite"><div class="view-img"><img alt="Satellite view of ${esc(title)}" /></div></div>
     </div>` : ""}
-    <div class="chart-box"><canvas id="profileChart" aria-label="Similarity per criterion compared with the mean of all tested locations" role="img"></canvas></div>
+    <div class="chart-box"><canvas id="profileChart" aria-label="Similarity per criterion compared with the mean of the sampled Earth cells" role="img"></canvas></div>
     <div class="table-wrap"><table class="score-table">
       <thead><tr><th>Criterion</th><th>Score</th><th>Weight</th></tr></thead>
       <tbody>
@@ -636,7 +640,9 @@ function renderRules() {
   };
   const rows = CRITERIA.map((c) => [
     `<tr class="rules-group"><th colspan="3" scope="rowgroup">${esc(c.name)}</th></tr>`,
-    ...(c.parts || [{ name: c.name, rule: c.rule }]).map((p) => `<tr><td class="rules-part">${esc(p.name)}</td>${rule(p.rule)}</tr>`),
+    ...(c.parts || [{ name: c.name, rule: c.rule }]).map((p) => p.scored === false
+      ? `<tr><td class="rules-part">${esc(p.name)}</td><td colspan="2"><em>not scored yet</em></td></tr>`
+      : `<tr><td class="rules-part">${esc(p.name)}</td>${rule(p.rule)}</tr>`),
   ].join("")).join("");
   $("#rulesTable").innerHTML = `
     <thead><tr><th>Criterion</th><th>Rule</th><th>s<sub>ik</sub></th></tr></thead>
@@ -730,10 +736,13 @@ function applyLayer() {
   }
   if (!chart && !state.earth) return;
   const { min, max } = layerRange(valueOf);
+  const noData = !Number.isFinite(min);   // no location has a score on this layer
   $("#legend").innerHTML = `
     <h5>${esc(metricLabel(metric))}</h5>
     <div class="ramp"></div>
-    <div class="ticks"><span>${fmt(min)}</span><span>${fmt((min + max) / 2)}</span><span>${fmt(max)}</span></div>`;
+    <div class="ticks">${noData
+      ? "<span>No Earth data for this criterion</span>"
+      : `<span>${fmt(min)}</span><span>${fmt((min + max) / 2)}</span><span>${fmt(max)}</span>`}</div>`;
 }
 
 function ensureEarth() {
@@ -783,6 +792,19 @@ function ensureEarth() {
   return state.earthPromise;
 }
 
+/** Criteria with no value on any candidate Earth location have no effect on the ranking: say so. */
+function markCriteriaWithoutEarthData() {
+  const candidates = state.data.grid.length ? state.data.grid : state.data.sites;
+  CRITERIA.forEach((c) => {
+    if (candidates.some((l) => c.scoring.some((p) => l.values[p.key] != null))) return;
+    const card = $(`#sl-${c.id}`)?.closest(".crit-card");
+    if (!card) return;
+    card.classList.add("no-earth-data");
+    const measures = $(".crit-measures", card);
+    if (measures) measures.insertAdjacentHTML("afterend", '<p class="crit-measures crit-nodata">No Earth data loaded: this slider has no effect on the ranking.</p>');
+  });
+}
+
 // ------------------------------------------------------------------- boot
 async function boot() {
   startStarfield($("#starfield"));
@@ -806,11 +828,14 @@ async function boot() {
   }
   $("#statCriteria").textContent = CRITERIA.length;
   $("#statSites").textContent = state.data.sites.length;
+  // With a grid the named sites only label nearby grid cells; they are not ranked.
+  if (state.data.grid.length) $('#rankShow button[data-show="site"]')?.remove();
   $("#statGrid").textContent = state.data.grid.length ? state.data.grid.length.toLocaleString("en-US") : "none";
   $("#statStep").textContent = state.data.gridStep ? `${state.data.gridStep}° × ${state.data.gridStep}°` : "n/a";
   $("#statRegions").textContent = state.data.marsRegions.length;
 
   renderCriteria();
+  markCriteriaWithoutEarthData();
   renderQuickPicks();
   observeReveals();
   initMarsWhenNear();

@@ -17,12 +17,24 @@ Earth data shipped with the app:
 
 - [`data/earth_sites.json`](data/earth_sites.json:1) — ~30 named sites (Atacama,
   Death Valley, MDRS, ...), each with per-criterion values.
-- `data/earth_grid.json` — optional; not shipped until it can be built from real data. Without it the app ranks the named sites only.
-- [`data/mars_regions.json`](data/mars_regions.json:1) — 19 named Mars regions (reference list). Arbitrary Mars locations use the dense `data/mars_grid.json`.
+- [`data/earth_grid.json`](data/earth_grid.json:1) — the candidates the site ranks: 3,642 land cells at 2.5°, built by
+  `tools/build_earth_grid.py` from NASA POWER (temperature, minimum, range, elevation), ESA CCI permafrost and the
+  Gruber (2012) zonation index (ice; the CCI fraction also stands in for periglacial), ERA5 (salts from hourly
+  temperature and dewpoint; aridity estimated from the dewpoint), MERRA-2 dust optical depth (÷ 2 to approximate
+  infrared depth) and the GLiM lithology map with class-average chemistry (estimated, Th assigned by rock type).
+  Rocks, bedforms, caves and gullies have no Earth data and are not scored.
+- [`data/mars_grid.json`](data/mars_grid.json:1) — 10,368 cells at 2.5° from MOLA, MCS, Odyssey GRS, the MCD, Montabone dust,
+  the MGC3 cave catalog and the Noblet gully map. Rocks and bedforms have no Mars data yet.
+- [`data/earth_sites.json`](data/earth_sites.json:1) — ~30 named sites (Atacama, Death Valley, MDRS, ...), used only to
+  label the nearest grid cells; they are not ranked while the grid exists.
+- [`data/mars_regions.json`](data/mars_regions.json:1) — 19 named Mars regions (quick picks and labels). Any Mars
+  location uses the dense `data/mars_grid.json`.
 
-Site + grid rows use the 11-criterion schema defined in
+Site + grid rows use the 12-criterion schema defined in
 [`js/criteria.js`](js/criteria.js) (it matches the project's table of rules):
-`rocks, chemistry, topography, bedforms, caves, temperature, aridity, ice, salts, periglacial, gullies`.
+`rocks, chemistry, topography, bedforms, caves, temperature, aridity, dust, ice, salts, periglacial, gullies`,
+plus the scored part values `temperature_min, temperature_range, salts_ca, salts_mg, salts_na`.
+A criterion's similarity is the mean of its scored parts that have a value on both sides.
 Criteria with no loaded data source are `null` and skipped by the scorer.
 Datasets with narrow footprints (e.g. Mars ice-wedge coverage, Earth lava-tube
 pdfs) have a `coverage` field; values outside coverage are masked to `null` so

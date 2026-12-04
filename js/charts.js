@@ -196,7 +196,7 @@ export function drawProfile(loc, means) {
       labels: CRITERIA.map((c) => c.short),
       datasets: [
         { label: short(loc.name), data: CRITERIA.map((c) => loc.scores[c.id]), backgroundColor: TOP_COLORS[0], barPercentage: 0.9, categoryPercentage: 0.8 },
-        { label: "Mean of all tested", data: means, backgroundColor: MEAN_COLOR, barPercentage: 0.9, categoryPercentage: 0.8 },
+        { label: "Mean of sampled cells", data: means, backgroundColor: MEAN_COLOR, barPercentage: 0.9, categoryPercentage: 0.8 },
       ],
     },
     options: {

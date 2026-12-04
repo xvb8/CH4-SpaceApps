@@ -419,3 +419,7 @@ select option { background: #0b111d; }
   *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
   html { scroll-behavior: auto; }
 }
+
+/* Criteria with no Earth data loaded: dimmed, with a note, because the slider cannot change the ranking. */
+.crit-card.no-earth-data .crit-text label { opacity: .6; }
+.crit-nodata { color: #e8c9a0; font-size: .85rem; -webkit-line-clamp: unset; display: block; }
