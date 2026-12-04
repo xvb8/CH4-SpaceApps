@@ -11,7 +11,7 @@ outlines in data/earth_coastlines.json). A criterion with no source stays null a
 Layers (what feeds what):
   power       NASA POWER climatology  -> temperature (K, annual mean 2 m air), topography (m)
               fetched per cell on demand (--fetch), cached in data/real/nasa_power/grid/, resumable
-  permafrost  ESA CCI permafrost PFR  -> ice (0-1 permafrost fraction; 25-85 N only; Gruber 2012 to cover the rest)
+  permafrost  ESA CCI permafrost PFR  -> ice (0-1 permafrost fraction, 25-85 N), then Gruber 2012 PZI for the remaining cells (60 S-90 N)
   era5        ERA5 via ECMWF ARCO     -> aridity (mean total-column water vapour, kg/m2) and
               salts (fraction of hourly steps in 2020 where RH reaches a perchlorate's
               deliquescence point above its eutectic T; the same salt table as parsers/mcd.py).
@@ -161,7 +161,21 @@ def layer_permafrost(cells, o):
                 n += 1
     finally:
         pf.close()
-    return out, f"ESA CCI permafrost for {n} cells (>= {pf.south:g} N)"
+    # Gruber (2012) global index fills every cell the CCI product has no value for (south of 25 N, no-data).
+    g_n = 0
+    try:
+        from parsers.gruber import Gruber
+        gz = Gruber()
+        for c in cells:
+            if c in out:
+                continue
+            v = gz.mean_index(c[0], c[1], o.step / 2)
+            if v is not None:
+                out[c] = {"ice": v}
+                g_n += 1
+    except FileNotFoundError:
+        log("  permafrost: Gruber PZI not found in data/real/gruber; cells outside the CCI footprint stay empty")
+    return out, f"ESA CCI permafrost for {n} cells (>= {pf.south:g} N) + Gruber PZI for {g_n} more"
 
 
 def p_water(T):
