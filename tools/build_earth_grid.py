@@ -11,7 +11,7 @@ outlines in data/earth_coastlines.json). A criterion with no source stays null a
 Layers (what feeds what):
   power       NASA POWER climatology  -> temperature (K, annual mean 2 m air), topography (m)
               fetched per cell on demand (--fetch), cached in data/real/nasa_power/grid/, resumable
-  permafrost  ESA CCI permafrost PFR  -> periglacial (0-1 permafrost fraction; 25-85 N only)
+  permafrost  ESA CCI permafrost PFR  -> ice (0-1 permafrost fraction; 25-85 N only; Gruber 2012 to cover the rest)
   era5        ERA5 via ECMWF ARCO     -> aridity (mean total-column water vapour, kg/m2) and
               salts (fraction of hourly steps in 2020 where RH reaches a perchlorate's
               deliquescence point above its eutectic T; the same salt table as parsers/mcd.py).
@@ -46,7 +46,7 @@ CRITERIA_IDS = ["rocks", "chemistry", "topography", "bedforms", "caves", "temper
                 # extra scored parts of multi-part criteria (js/criteria.js `key`s)
                 "temperature_min", "temperature_range", "salts_ca", "salts_mg", "salts_na"]
 ALL_LAYERS = ["power", "permafrost", "era5", "glim"]
-LAYER_CRITERIA = {"power": ["temperature", "topography", "temperature_min", "temperature_range"], "permafrost": ["periglacial"],
+LAYER_CRITERIA = {"power": ["temperature", "topography", "temperature_min", "temperature_range"], "permafrost": ["ice", "periglacial"],
                   "era5": ["aridity", "salts", "salts_ca", "salts_mg", "salts_na"], "glim": ["chemistry"]}
 POWER_DIR = os.path.join(ROOT, "data", "real", "nasa_power", "grid")
 ERA5_CACHE = os.path.join(ROOT, "data", "real", "era5", "grid_cache.json")
@@ -157,7 +157,7 @@ def layer_permafrost(cells, o):
                 continue
             f = pf.mean_fraction(c[0], c[1], radius)
             if f is not None:
-                out[c] = {"periglacial": f / 100.0}
+                out[c] = {"ice": f / 100.0}      # permafrost area fraction 0-1 -> ice criterion (periglacial awaits the PDG ice-wedge polygons)
                 n += 1
     finally:
         pf.close()
