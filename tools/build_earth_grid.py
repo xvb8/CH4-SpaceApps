@@ -16,8 +16,10 @@ Layers (what feeds what):
               salts (fraction of hourly steps in 2020 where RH reaches a perchlorate's
               deliquescence point above its eutectic T; the same salt table as parsers/mcd.py).
               Needs a CDS key (CDS_API_KEY or ~/.cdsapirc) + xarray zarr fsspec; cached per cell
-              in data/real/era5/grid_cache.json. NOT TESTED against the live store.
-No continuous global Earth source is wired for rocks, chemistry, bedforms, caves, dust, ice or gullies yet; those columns stay null.
+              in data/real/era5/grid_cache.json.
+  glim        chemistry = mean of Cl, Fe, H2O, K, Si (wt%) and Th (ppm) looked up per GLiM lithology class
+              (data/real/glim raster + data/earth_lithology_chemistry.json).  A class-average estimate.
+No continuous global Earth source is wired for rocks, bedforms, caves, dust, ice or gullies yet; those columns stay null.
 
     python tools/build_earth_grid.py --layers permafrost          # local file only
     python tools/build_earth_grid.py --layers power --fetch       # ~one request per land cell
@@ -43,9 +45,9 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 CRITERIA_IDS = ["rocks", "chemistry", "topography", "bedforms", "caves", "temperature", "aridity", "dust", "ice", "salts", "periglacial", "gullies",
                 # extra scored parts of multi-part criteria (js/criteria.js `key`s)
                 "temperature_min", "temperature_range", "salts_ca", "salts_mg", "salts_na"]
-ALL_LAYERS = ["power", "permafrost", "era5"]
+ALL_LAYERS = ["power", "permafrost", "era5", "glim"]
 LAYER_CRITERIA = {"power": ["temperature", "topography", "temperature_min", "temperature_range"], "permafrost": ["periglacial"],
-                  "era5": ["aridity", "salts", "salts_ca", "salts_mg", "salts_na"]}
+                  "era5": ["aridity", "salts", "salts_ca", "salts_mg", "salts_na"], "glim": ["chemistry"]}
 POWER_DIR = os.path.join(ROOT, "data", "real", "nasa_power", "grid")
 ERA5_CACHE = os.path.join(ROOT, "data", "real", "era5", "grid_cache.json")
 
@@ -209,6 +211,50 @@ def layer_era5(cells, o):
     return out, f"ERA5 for {len(out)}/{len(cells)} cells"
 
 
+GLIM_DIR = os.path.join(ROOT, "data", "real", "glim")
+GLIM_CODES = {1: "su", 2: "vb", 3: "ss", 4: "pb", 5: "sm", 6: "sc", 7: "va", 8: "mt", 9: "pa", 10: "vi",
+              11: "wb", 12: "py", 13: "pi", 14: "ev", 15: "nd", 16: "ig"}      # data/real/glim/Classnames.txt
+
+
+def layer_glim(cells, o):
+    """Chemistry from the GLiM 0.5 deg lithology raster + a class-average chemistry lookup.
+
+    Each 0.5 deg cell holds its dominant GLiM class; classes map onto the Hartmann et al. (2012)
+    classes in data/earth_lithology_chemistry.json.  Value = mean of Cl, Fe, H2O, K, Si (wt%) and
+    Th (ppm), the same six-element mean the Mars GRS grid uses (cells need all six)."""
+    import numpy as np
+    path = os.path.join(GLIM_DIR, "glim_wgs84_0point5deg.txt.asc")
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"{path} (unzip the GLiM 0.5 deg raster from PANGAEA 788537 there)")
+    tab = json.load(open(os.path.join(ROOT, "data", "earth_lithology_chemistry.json")))
+    m, classes = tab["glim_to_class"], tab["classes"]
+    per_code = {}
+    for code, glim in GLIM_CODES.items():
+        cls = m.get(glim)
+        e = classes[cls]["elements"] if cls else None
+        vals = [e[k] for k in ("Cl", "Fe", "H2O", "K", "Si", "Th_ppm")] if e else None
+        per_code[code] = sum(vals) / 6 if vals and all(v is not None for v in vals) else None
+    lut = np.full(17, np.nan)
+    for code, v in per_code.items():
+        if v is not None:
+            lut[code] = v
+    with open(path) as f:
+        hdr = {k.lower(): float(v) for k, v in (f.readline().split() for _ in range(6))}
+        grid = np.loadtxt(f, dtype=int)
+    cs = hdr["cellsize"]
+    grid = np.where(grid < 1, 0, np.minimum(grid, 16))
+    vals = lut[grid]                      # nan = unmapped / water / ice / no data
+    out, half = {}, o.step / 2
+    for lat, lon in cells:
+        r0 = int(round((90 - (lat + half)) / cs)); r1 = int(round((90 - (lat - half)) / cs))
+        c0 = int(round(((lon - half) + 180) / cs)); c1 = int(round(((lon + half) + 180) / cs))
+        blk = vals[max(r0, 0):r1, max(c0, 0):min(c1, grid.shape[1])]
+        ok = blk[~np.isnan(blk)]
+        if ok.size >= max(1, blk.size // 5):       # at least a fifth of the sub-cells mapped
+            out[(lat, lon)] = {"chemistry": float(ok.mean())}
+    return out, f"GLiM lithology chemistry for {len(out)}/{len(cells)} cells"
+
+
 # ---------------------------------------------------------------------------- main
 def sig(v, d=5):
     return None if v is None else float(f"{v:.{d}g}")
@@ -232,7 +278,7 @@ def main(argv=None):
     for name in o.layers:
         t0 = time.time()
         try:
-            res, msg = {"power": layer_power, "permafrost": layer_permafrost, "era5": layer_era5}[name](cells, o)
+            res, msg = {"power": layer_power, "permafrost": layer_permafrost, "era5": layer_era5, "glim": layer_glim}[name](cells, o)
         except (FileNotFoundError, OSError, ImportError) as e:
             log(f"[{name}] skipped: {e}")
             continue
