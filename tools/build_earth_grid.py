@@ -11,7 +11,7 @@ outlines in data/earth_coastlines.json). A criterion with no source stays null a
 Layers (what feeds what):
   power       NASA POWER climatology  -> temperature (K, annual mean 2 m air), topography (m)
               fetched per cell on demand (--fetch), cached in data/real/nasa_power/grid/, resumable
-  permafrost  ESA CCI permafrost PFR  -> ice (0-1 permafrost fraction, 25-85 N), then Gruber 2012 PZI for the remaining cells (60 S-90 N)
+  permafrost  ESA CCI permafrost PFR  -> ice and, as a stand-in, periglacial (0-1 permafrost fraction, 25-85 N); then Gruber 2012 PZI for the remaining cells (60 S-90 N)
   era5        ERA5 via ECMWF ARCO     -> aridity (mean total-column water vapour, kg/m2) and
               salts (fraction of hourly steps in 2020 where RH reaches a perchlorate's
               deliquescence point above its eutectic T; the same salt table as parsers/mcd.py).
@@ -157,7 +157,9 @@ def layer_permafrost(cells, o):
                 continue
             f = pf.mean_fraction(c[0], c[1], radius)
             if f is not None:
-                out[c] = {"ice": f / 100.0}      # permafrost area fraction 0-1 -> ice criterion (periglacial awaits the PDG ice-wedge polygons)
+                # permafrost area fraction 0-1 -> ice, and also periglacial as a STAND-IN until a real Earth
+                # periglacial dataset (pan-Arctic ice-wedge polygons) is wired in; the two then move together.
+                out[c] = {"ice": f / 100.0, "periglacial": f / 100.0}
                 n += 1
     finally:
         pf.close()
