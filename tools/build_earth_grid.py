@@ -17,6 +17,7 @@ Layers (what feeds what):
               deliquescence point above its eutectic T; the same salt table as parsers/mcd.py).
               Needs a CDS key (CDS_API_KEY or ~/.cdsapirc) + xarray zarr fsspec; cached per cell
               in data/real/era5/grid_cache.json.
+  dust        MERRA-2 DUEXTTAU (550 nm dust AOD), mean of the M2TMNXAER files in data/real/merra2, / --dust-vis-to-ir
   glim        chemistry = mean of Cl, Fe, H2O, K, Si (wt%) and Th (ppm) looked up per GLiM lithology class
               (data/real/glim raster + data/earth_lithology_chemistry.json).  A class-average estimate.
 No continuous global Earth source is wired for rocks, bedforms, caves, dust, ice or gullies yet; those columns stay null.
@@ -45,9 +46,9 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 CRITERIA_IDS = ["rocks", "chemistry", "topography", "bedforms", "caves", "temperature", "aridity", "dust", "ice", "salts", "periglacial", "gullies",
                 # extra scored parts of multi-part criteria (js/criteria.js `key`s)
                 "temperature_min", "temperature_range", "salts_ca", "salts_mg", "salts_na"]
-ALL_LAYERS = ["power", "permafrost", "era5", "glim"]
+ALL_LAYERS = ["power", "permafrost", "era5", "glim", "dust"]
 LAYER_CRITERIA = {"power": ["temperature", "topography", "temperature_min", "temperature_range"], "permafrost": ["ice", "periglacial"],
-                  "era5": ["aridity", "salts", "salts_ca", "salts_mg", "salts_na"], "glim": ["chemistry"]}
+                  "era5": ["aridity", "salts", "salts_ca", "salts_mg", "salts_na"], "glim": ["chemistry"], "dust": ["dust"]}
 POWER_DIR = os.path.join(ROOT, "data", "real", "nasa_power", "grid")
 ERA5_CACHE = os.path.join(ROOT, "data", "real", "era5", "grid_cache.json")
 
@@ -271,6 +272,21 @@ def layer_glim(cells, o):
     return out, f"GLiM lithology chemistry for {len(out)}/{len(cells)} cells"
 
 
+def layer_dust(cells, o):
+    """Earth dust: MERRA-2 dust AOD at 550 nm (DUEXTTAU, M2TMNXAER months in data/real/merra2) x --dust-vis-to-ir.
+
+    Mars dust is the Montabone infrared (9.3 um) column optical depth, which is roughly half the visible
+    value, so the Earth visible AOD is divided by --dust-vis-to-ir (default 2.0, an assumption)."""
+    from parsers.merra2 import Merra2Dust
+    m = Merra2Dust()
+    out = {}
+    for lat, lon in cells:
+        v = m.mean_aod(lat, lon, o.step / 2)
+        if v is not None:
+            out[(lat, lon)] = {"dust": v / o.dust_vis_to_ir}
+    return out, f"MERRA-2 dust for {len(out)}/{len(cells)} cells from {len(m.files)} file(s), visible/IR factor {o.dust_vis_to_ir:g}"
+
+
 # ---------------------------------------------------------------------------- main
 def sig(v, d=5):
     return None if v is None else float(f"{v:.{d}g}")
@@ -284,6 +300,7 @@ def main(argv=None):
     ap.add_argument("--fetch", action="store_true", help="download what the layer needs and is missing")
     ap.add_argument("--fresh", action="store_true", help="ignore the existing output file")
     ap.add_argument("--era5-step", type=int, default=1, help="use every Nth hourly ERA5 step (default 1 = hourly, as the method states)")
+    ap.add_argument("--dust-vis-to-ir", type=float, default=2.0, help="divide Earth 550 nm dust AOD by this to approximate Mars-style IR optical depth (default 2.0)")
     ap.add_argument("--workers", type=int, default=4, help="parallel POWER requests")
     ap.add_argument("--delay", type=float, default=0.2, help="seconds each POWER worker waits between requests")
     o = ap.parse_args(argv)
@@ -294,7 +311,7 @@ def main(argv=None):
     for name in o.layers:
         t0 = time.time()
         try:
-            res, msg = {"power": layer_power, "permafrost": layer_permafrost, "era5": layer_era5, "glim": layer_glim}[name](cells, o)
+            res, msg = {"power": layer_power, "permafrost": layer_permafrost, "era5": layer_era5, "glim": layer_glim, "dust": layer_dust}[name](cells, o)
         except (FileNotFoundError, OSError, ImportError) as e:
             log(f"[{name}] skipped: {e}")
             continue
