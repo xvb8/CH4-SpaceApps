@@ -15,8 +15,6 @@ data -> parsing -> s_ik per criterion -> w_k(m) from std dev + importance
 
 Earth data shipped with the app:
 
-- [`data/earth_sites.json`](data/earth_sites.json:1) — ~30 named sites (Atacama,
-  Death Valley, MDRS, ...), each with per-criterion values.
 - [`data/earth_grid.json`](data/earth_grid.json:1) — the candidates the site ranks: 3,642 land cells at 2.5°, built by
   `tools/build_earth_grid.py` from NASA POWER (temperature, minimum, range, elevation), ESA CCI permafrost and the
   Gruber (2012) zonation index (ice; the CCI fraction also stands in for periglacial), ERA5 (salts from hourly
