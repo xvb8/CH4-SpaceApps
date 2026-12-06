@@ -17,10 +17,12 @@ Check against a web snapshot first (a few seconds, one snapshot):
 from __future__ import annotations
 
 import argparse
+import csv
 import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -40,7 +42,34 @@ def data_dir(mcd):
     return d
 
 
-def run_snapshot(binary, ddir, ls, lt, step, dest, allvars):
+def check_snapshot(path, max_fail):
+    """Return an error string if a written snapshot looks wrong (many failed points, or zeros), else ''.
+
+    Blank cells are points where call_mcd returned an error. Zero pressure / temperature means MCD
+    did not fill the requested extra variables (the driver already retries with "all" once; this is
+    the backstop). Both would otherwise go unnoticed until the layer is built."""
+    n = blank = zero = 0
+    with open(path, newline="", encoding="utf-8") as f:
+        rd = csv.reader(f)
+        next(rd, None)
+        for r in rd:
+            n += 1
+            if len(r) < 6 or not r[2].strip():
+                blank += 1
+                continue
+            try:
+                if float(r[2]) <= 0 or float(r[3]) <= 0:
+                    zero += 1
+            except ValueError:
+                blank += 1
+    if n and blank / n > max_fail:
+        return f"{blank} of {n} points failed (call_mcd returned an error); check --mcd, the data folder and the build"
+    if n and zero / n > max_fail:
+        return f"{zero} of {n} points have zero temperature or pressure even with all extra variables requested; check that --mcd is the real MCD 6.2 source and data"
+    return ""
+
+
+def run_snapshot(binary, ddir, ls, lt, step, dest, allvars, max_fail):
     part = dest + ".part"
     cmd = [binary, ddir, f"{ls:g}", f"{lt:g}", f"{step:g}", part] + (["all"] if allvars else [])
     t0 = time.time()
@@ -52,9 +81,13 @@ def run_snapshot(binary, ddir, ls, lt, step, dest, allvars):
         n = sum(1 for _ in f)
     if n != want:
         return dest, False, f"expected {want} lines, got {n}", time.time() - t0
+    bad = check_snapshot(part, max_fail)
+    if bad:
+        return dest, False, bad + f" (left as {os.path.basename(part)} for inspection)", time.time() - t0
     os.replace(part, dest)
     tail = [ln for ln in r.stdout.splitlines() if "done:" in ln]
-    return dest, True, tail[-1].strip() if tail else "", time.time() - t0
+    note = " | ".join(ln.strip() for ln in r.stderr.splitlines() if "note:" in ln)
+    return dest, True, ((tail[-1].strip() if tail else "") + ("  " + note if note else "")).strip(), time.time() - t0
 
 
 def compare(binary, ddir, path, allvars):
@@ -67,13 +100,17 @@ def compare(binary, ddir, path, allvars):
     ls, lt = float(m.group(1)), float(m.group(2))
     web = read_snapshot(path)
     pts = "".join(f"{la} {lo}\n" for la, lo, _ in web)
-    cmd = [binary, ddir, f"{ls:g}", f"{lt:g}", "0", "-"] + (["all"] if allvars else [])
-    r = subprocess.run(cmd, input=pts, capture_output=True, text=True)
-    if r.returncode != 0:
-        sys.exit((r.stdout + r.stderr)[-800:])
-    import csv
-    import io
-    rows = list(csv.reader(io.StringIO(r.stdout)))
+    # write to a file, not stdout: MCD may print its own messages, which would misalign the rows
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, "points.csv")
+        cmd = [binary, ddir, f"{ls:g}", f"{lt:g}", "0", out] + (["all"] if allvars else [])
+        r = subprocess.run(cmd, input=pts, capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.exit((r.stdout + r.stderr)[-800:])
+        with open(out, newline="", encoding="utf-8") as f:
+            rows = list(csv.reader(f))
+    if len(rows) - 1 != len(web):
+        sys.exit(f"expected {len(web)} local points, got {len(rows) - 1}")
     keys = ["t", "ps", "col_h2o", "vmr_h2o"]
     local = [dict(zip(keys, (float(c) if c.strip() else None for c in row[2:6]))) for row in rows[1:]]
     print(f"{os.path.basename(path)}: {len(web)} web points, Ls {ls:g}, LT {lt:g}")
@@ -98,7 +135,9 @@ def main(argv=None):
     ap.add_argument("--lt", type=float, nargs="+", default=[0, 6, 12, 18])
     ap.add_argument("--out", default=os.path.join(ROOT, "data", "real", "mcd_local"))
     ap.add_argument("--jobs", type=int, default=4, help="snapshots run at the same time (each loads MCD data)")
-    ap.add_argument("--all", action="store_true", help="request every MCD extra variable (slower); use if values come back 0")
+    ap.add_argument("--all", action="store_true", help="request every MCD extra variable from the start (slower); normally not needed, the driver switches to it by itself if the selective request returns 0")
+    ap.add_argument("--max-fail", type=float, default=0.02,
+                    help="reject a snapshot when more than this fraction of its points failed or are zero (default 0.02)")
     ap.add_argument("--compare", help="a web-fetched snapshot CSV to compare against, then stop")
     a = ap.parse_args(argv)
 
@@ -123,7 +162,7 @@ def main(argv=None):
     t0 = time.time()
     n = 0
     with ThreadPoolExecutor(max_workers=max(1, a.jobs)) as ex:
-        futs = [ex.submit(run_snapshot, a.bin, ddir, ls, lt, a.step, dest, a.all) for ls, lt, dest in todo]
+        futs = [ex.submit(run_snapshot, a.bin, ddir, ls, lt, a.step, dest, a.all, a.max_fail) for ls, lt, dest in todo]
         for f in as_completed(futs):
             dest, ok, msg, dt = f.result()
             print(f"{'ok  ' if ok else 'FAIL'} {os.path.basename(dest)}  {dt:6.1f}s  {msg}")

@@ -18,3 +18,7 @@ data/real/mars_mola_megdr/*.img
 data/real/mars_mola_megdr/*.hdr
 data/real/pds_mcs/[0-9]*/
 data/real/pds_mcs/.volumes.json
+
+# Local MCD driver build output (tools/mcd_local_build.sh) and unfinished snapshots (tools/mcd_local.py)
+tools/_mcd_local/
+data/real/mcd*/*.part

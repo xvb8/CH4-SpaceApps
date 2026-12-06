@@ -11,9 +11,12 @@
 ! Usage:  mcd_local <data dir, ends with /> <Ls deg> <local time h> <step deg | 0> <out.csv | -> [all]
 !   step > 0 : write the cell centres of a regular grid (-90+step/2 ... , -180+step/2 ...)
 !   step = 0 : read "lat lon" pairs from standard input instead
-!   all      : request every extra variable (slower), if the selective request returns zeros
+!   all      : request every extra variable from the start (slower). Not normally needed: if the
+!              selective request comes back as zeros (some MCD builds only fill the extras when all
+!              are requested) the driver notices on the first point and switches to "all" by itself.
 program mcd_local
   use MCD
+  use, intrinsic :: iso_fortran_env, only: error_unit
   implicit none
 
   character(len=512) :: arg, outpath
@@ -72,8 +75,7 @@ program mcd_local
   if (tostdout) then
      u = 6
   else
-     u = 20
-     open(unit=u, file=trim(outpath), status='replace', action='write', iostat=ios)
+     open(newunit=u, file=trim(outpath), status='replace', action='write', iostat=ios)
      if (ios /= 0) then
         write(*,*) 'ERROR: cannot open ', trim(outpath)
         stop 2
@@ -119,11 +121,22 @@ contains
     num = adjustl(s)
   end function num
 
-  subroutine one_point()
-    ntot = ntot + 1
+  subroutine query()
     call call_mcd(zkey, z, lon, lat, hireskey, datekey, ls, localtime, dset, scena, &
                   perturkey, seedin, gwlength, extvarkeys,                          &
                   pres, dens, temp, zonwind, merwind, meanvar, extvar, seedout, ier)
+  end subroutine query
+
+  subroutine one_point()
+    ntot = ntot + 1
+    call query()
+    if (ier == 0 .and. .not. allvars .and. extvar(15) <= 0.0) then
+       ! surface pressure is never 0 on Mars: the selective request was ignored, so ask for everything
+       allvars = .true.
+       extvarkeys = 1
+       write(error_unit, '(a)') '  note: selective extra-variable request returned 0; switching to all (slower)'
+       call query()
+    end if
     if (ier /= 0) then
        nbad = nbad + 1
        write(u,'(a)') trim(num(lat,'(f8.3)')) // ',' // trim(num(lon,'(f9.3)')) // ',,,,'
