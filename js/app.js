@@ -799,19 +799,6 @@ function ensureEarth() {
   return state.earthPromise;
 }
 
-/** Criteria with no value on any candidate Earth location have no effect on the ranking: say so. */
-function markCriteriaWithoutEarthData() {
-  const candidates = state.data.grid.length ? state.data.grid : state.data.sites;
-  CRITERIA.forEach((c) => {
-    if (candidates.some((l) => c.scoring.some((p) => l.values[p.key] != null))) return;
-    const card = $(`#sl-${c.id}`)?.closest(".crit-card");
-    if (!card) return;
-    card.classList.add("no-earth-data");
-    const measures = $(".crit-measures", card);
-    if (measures) measures.insertAdjacentHTML("afterend", '<p class="crit-measures crit-nodata">No Earth data loaded: this slider has no effect on the ranking.</p>');
-  });
-}
-
 // ------------------------------------------------------------------- boot
 async function boot() {
   startStarfield($("#starfield"));
@@ -842,7 +829,6 @@ async function boot() {
   $("#statRegions").textContent = state.data.marsRegions.length;
 
   renderCriteria();
-  markCriteriaWithoutEarthData();
   renderQuickPicks();
   observeReveals();
   initMarsWhenNear();
