@@ -42,8 +42,8 @@ export const CRITERIA = [
     ],
     measures: ["Basaltic", "Phyllosilicates / clay", "Sulfates", "Carbonates", "Silica / quartz"],
     earth: ["ASTER-GED AG100 (not loaded yet)", "EMIT L2B V002 (not loaded yet)", "Landsat (not loaded yet)"],
-    mars: ["TES mineral maps (ASU/JMARS, 8 px/°; 60°S–60°N)", "CRISM MTRDR (not loaded yet)", "OMEGA (not loaded yet)"],
-    note: "Mars values are TES mineral abundances (surface fractions) averaged over each cell; the basaltic value is the sum of four minerals. Cells poleward of 60° or mostly without TES coverage have none, and a 0 means none detected, not confirmed absent (dusty areas such as Tharsis read 0). Clay has no TES map and is not scored. No Earth data is loaded yet, so this criterion is not included in the score for Earth. Carbonates occur in only a few Mars regions, mainly Nili Fossae.",
+    mars: ["TES mineral maps (ASU/JMARS, 8 px/°; 75°S–75°N)", "CRISM MTRDR (not loaded yet)", "OMEGA (not loaded yet)"],
+    note: "Mars values are TES mineral abundances (surface fractions) averaged over each cell; the basaltic value is the sum of four minerals. Cells poleward of 75° or mostly without TES coverage have none, and a 0 means none detected, not confirmed absent (dusty areas such as Tharsis read 0). Clay has no TES map and is not scored. No Earth data is loaded yet, so this criterion is not included in the score for Earth. Carbonates occur in only a few Mars regions, mainly Nili Fossae.",
     rationale: "The chemical composition of minerals affects how instruments and drills behave and shapes the structure, materials and design of Mars equipment.",
   },
   {
