@@ -808,7 +808,7 @@ function markCriteriaWithoutEarthData() {
     if (!card) return;
     card.classList.add("no-earth-data");
     const measures = $(".crit-measures", card);
-    if (measures) measures.insertAdjacentHTML("afterend", '<p class="crit-measures crit-nodata">No Earth data loaded: this slider has no effect on the ranking.</p>');
+    // if (measures) measures.insertAdjacentHTML("afterend", '<p class="crit-measures crit-nodata">No Earth data loaded: this slider has no effect on the ranking.</p>');
   });
 }
 
