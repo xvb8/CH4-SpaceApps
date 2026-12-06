@@ -18,3 +18,4 @@ data/real/mars_mola_megdr/*.img
 data/real/mars_mola_megdr/*.hdr
 data/real/pds_mcs/[0-9]*/
 data/real/pds_mcs/.volumes.json
+data/real/tes/*.vicar

@@ -41,6 +41,7 @@ const CRITERIA_IDS = [
   "rocks", "chemistry", "topography", "bedforms", "caves",
   "temperature", "aridity", "dust", "ice", "salts", "periglacial", "gullies",
   "temperature_min", "temperature_range", "salts_ca", "salts_mg", "salts_na",   // extra scored parts
+  "rocks_basaltic", "rocks_carbonate", "rocks_sulfate", "rocks_silica",
 ];
 
 // Chemistry elements that feed `chemistry`. Thorium is in ppm in the CSV, the
@@ -110,6 +111,7 @@ function rowToValues(row) {
     temperature_min: num(row.annual_minimum_k),
     temperature_range: num(row.diurnal_range_k),
     salts_ca: null, salts_mg: null, salts_na: null,   // per-salt values: no parsed source yet
+    rocks_basaltic: null, rocks_carbonate: null, rocks_sulfate: null, rocks_silica: null,   // TES classes exist only in data/mars_grid.json
     aridity: null, // not parsed yet (Mars: Mars Climate Database) -> n/a, skipped by the scorer
     dust: null,    // no Earth dust dataset loaded yet (MIDAS is 65 GB) -> n/a
     ice: num(row.ice_consistency),
