@@ -180,7 +180,7 @@ function renderCriteria() {
           <dl>
             <dt>Earth</dt><dd>${c.earth.map(esc).join("<br>")}</dd>
             <dt>Mars</dt><dd>${c.mars.map(esc).join("<br>")}</dd>
-            <dt>Rule</dt><dd>${(c.parts || [{ name: c.name, rule: c.rule }]).map((p) => `${esc(p.name)}: ${p.scored === false ? "not scored yet" : esc(RULES[p.rule.type].label)}`).join("<br>")}</dd>
+            <dt>Rule</dt><dd>${(c.parts || [{ name: c.name, rule: c.rule }]).map((p) => `${esc(p.name)}: ${p.scored === false ? "not covered" : esc(RULES[p.rule.type].label)}`).join("<br>")}</dd>
           </dl>
           ${c.note ? `<p class="crit-note">${esc(c.note)}</p>` : ""}
         </div>`;
@@ -641,7 +641,7 @@ function renderRules() {
   const rows = CRITERIA.map((c) => [
     `<tr class="rules-group"><th colspan="3" scope="rowgroup">${esc(c.name)}</th></tr>`,
     ...(c.parts || [{ name: c.name, rule: c.rule }]).map((p) => p.scored === false
-      ? `<tr><td class="rules-part">${esc(p.name)}</td><td colspan="2"><em>not scored yet</em></td></tr>`
+      ? `<tr><td class="rules-part">${esc(p.name)}</td><td colspan="2"><em>not covered</em></td></tr>`
       : `<tr><td class="rules-part">${esc(p.name)}</td>${rule(p.rule)}</tr>`),
   ].join("")).join("");
   $("#rulesTable").innerHTML = `

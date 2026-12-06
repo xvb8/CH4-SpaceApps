@@ -314,6 +314,7 @@ async function createCesiumEarth(el, { coastlines = null, gridStep = 2.5, onHove
   }
 
   /** Drape the smooth score field as one global imagery tile; replaces the previous one once loaded. */
+  let barToken = 0;
   async function setField(bars) {
     const token = ++fieldToken;
     const drop = () => { if (fieldLayer) { viewer.imageryLayers.remove(fieldLayer, true); fieldLayer = null; } };
@@ -369,6 +370,15 @@ async function createCesiumEarth(el, { coastlines = null, gridStep = 2.5, onHove
           attributes: { color },
         }));
       });
+      // An empty primitive (colour mode with no named sites) never becomes ready, so just clear the bars.
+      const prev = barPrimitive;
+      const retire = (prim) => { if (prim && !prim.isDestroyed()) scene.primitives.remove(prim); scene.requestRender(); };
+      if (!instances.length) {
+        barToken++;
+        retire(prev);
+        barPrimitive = null;
+        return { min, max };
+      }
       const next = new Cs.Primitive({
         geometryInstances: instances,
         appearance: new Cs.PerInstanceColorAppearance({ translucent: true, closed: true }),
@@ -376,13 +386,16 @@ async function createCesiumEarth(el, { coastlines = null, gridStep = 2.5, onHove
       });
       scene.primitives.add(next);
       // Swap once the new bars are ready so the globe never flashes empty.
-      const prev = barPrimitive;
+      const token = ++barToken;
       barPrimitive = next;
-      if (prev) {
-        const remove = scene.postRender.addEventListener(() => {
-          if (next.ready || next.isDestroyed()) { scene.primitives.remove(prev); remove(); }
-        });
-      }
+      const remove = scene.postRender.addEventListener(() => {
+        if (next.ready || next.isDestroyed()) {
+          remove();
+          retire(prev);
+          if (token !== barToken && !next.isDestroyed()) retire(next);   // superseded while building
+        }
+      });
+      scene.requestRender();
       return { min, max };
     },
 
