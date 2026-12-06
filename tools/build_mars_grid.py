@@ -429,8 +429,8 @@ def main(argv=None):
                     help="limit MOLA and MCS to this region (degrees east), e.g. --bbox -10 30 60 100")
     ap.add_argument("--fresh", action="store_true",
                     help="ignore the existing output file instead of keeping criteria this run did not rebuild")
-    ap.add_argument("--tes-lat-max", type=float, default=60.0,
-                    help="TES rocks: leave cells poleward of this latitude empty (default 60)")
+    ap.add_argument("--tes-lat-max", type=float, default=75.0,
+                    help="TES rocks: leave cells poleward of this latitude empty (default 75)")
     ap.add_argument("--tes-min-valid", type=float, default=0.5,
                     help="TES rocks: share of a cell's pixels that must have data (default 0.5)")
     ap.add_argument("--mcs-my", type=int, default=33, help="Mars year to sample for MCS (default 33)")

@@ -22,7 +22,7 @@ Earth data shipped with the app:
   infrared depth) and the GLiM lithology map with class-average chemistry (estimated, Th assigned by rock type).
   Rocks, bedforms, caves and gullies have no Earth data and are not scored.
 - [`data/mars_grid.json`](data/mars_grid.json:1) — 10,368 cells at 2.5° from MOLA, MCS, Odyssey GRS, the MCD, Montabone dust,
-  the MGC3 cave catalog and the Noblet gully map. Rocks come from the TES mineral maps (`data/real/tes`, 60°S–60°N; see below); bedforms have no Mars data yet.
+  the MGC3 cave catalog and the Noblet gully map. Rocks come from the TES mineral maps (`data/real/tes`, 75°S–75°N; see below); bedforms have no Mars data yet.
 - [`data/earth_sites.json`](data/earth_sites.json:1) — ~30 named sites (Atacama, Death Valley, MDRS, ...), used only to
   label the nearest grid cells; they are not ranked while the grid exists.
 - [`data/mars_regions.json`](data/mars_regions.json:1) — 19 named Mars regions (quick picks and labels). Any Mars
@@ -62,7 +62,7 @@ then averages the valid pixels in each 2.5° cell and gives four scored classes:
 | `rocks`          | total of the four, for display only (not scored)              |
 
 A class needs all of its layers in the cell, and a cell needs at least 50% valid pixels
-(`--tes-min-valid`) and `|lat| ≤ 60°` (`--tes-lat-max`), since TES coverage thins toward the poles. Phyllosilicates / clay
+(`--tes-min-valid`) and `|lat| ≤ 75°` (`--tes-lat-max`), since TES coverage thins toward the poles. Phyllosilicates / clay
 has no TES map and is not scored. Earth has no rocks data yet, so the criterion is not scored for Earth.
 
 ## 3. Similarity, `s_ik`
