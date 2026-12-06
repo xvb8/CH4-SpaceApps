@@ -362,7 +362,19 @@ select option { background: #0b111d; }
 .rules-table th, .rules-table td { padding-right: 16px; }
 .rules-table code { font: .95rem var(--font-sans); }
 .rules-table .rules-group th { padding-top: 14px; border-bottom: 1px solid var(--rule); font-size: .95rem; }
-.rules-table .rules-part { padding-left: 16px; }
+.rules-table { border-top: var(--bw) solid var(--line-2); border-bottom: var(--bw) solid var(--line-2); font-size: .88rem; }
+.rules-table caption { caption-side: top; text-align: left; padding: 0 0 8px; font-size: .85rem; color: var(--line-2); }
+.rules-table thead th { padding: 9px 12px 9px 0; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid var(--line-2); }
+.rules-table td, .rules-table th { padding: 6px 12px 6px 0; vertical-align: top; text-align: left; }
+.rules-table tbody td { border-bottom: 1px solid var(--rule); }
+.rules-table tr.rules-first > * { border-top: 1px solid var(--line); }
+.rules-table tbody tr:first-child > * { border-top: 0; }
+.rules-table tbody th.rules-crit { font-weight: 700; color: var(--head); border-bottom: 0; width: 22%; }
+.rules-no { display: inline-block; min-width: 1.6em; color: var(--line-2); font-variant-numeric: tabular-nums; }
+.rules-table .rules-rule { white-space: nowrap; }
+.rules-table .rules-formula { color: var(--line-2); }
+.rules-table .rules-na { color: var(--line-2); font-style: italic; }
+.rules-table .rules-part { padding-left: 0; }
 .spec { margin: 0; }
 .spec div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--rule); }
 .spec div:last-child { border-bottom: 0; }

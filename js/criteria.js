@@ -41,10 +41,10 @@ export const CRITERIA = [
       { name: "Silica / evaporites", rule: { type: "basic" } },
     ],
     measures: ["Basaltic", "Phyllosilicates / clay", "Sulfates", "Carbonates", "Silica / evaporites"],
-    earth: ["ASTER-GED AG100 (not loaded yet)", "EMIT L2B V002 (not loaded yet)"],
-    mars: ["CRISM MTRDR (not loaded yet)", "TES mineral maps (not loaded yet)"],
-    note: "No data is loaded for either planet yet, so this criterion is not scored. Carbonates occur in only a few Mars regions, mainly Nili Fossae.",
-    rationale: "Mineral makeup affects how instruments and drills behave and shapes the materials and design of Mars equipment.",
+    earth: ["ASTER-GED AG100 (not loaded yet)", "EMIT L2B V002 (not loaded yet)", "Landsat (not loaded yet)"],
+    mars: ["CRISM MTRDR (not loaded yet)", "TES mineral maps (not loaded yet)", "OMEGA (not loaded yet)"],
+    note: "No data is loaded for either planet yet, so this criterion is not included in the score. Carbonates occur in only a few Mars regions, mainly Nili Fossae.",
+    rationale: "The chemical composition of minerals affects how instruments and drills behave and shapes the structure, materials and design of Mars equipment.",
   },
   {
     id: "chemistry",
@@ -79,8 +79,8 @@ export const CRITERIA = [
     measures: ["Local relief", "Roughness", "Elevation", "Slope"],
     earth: ["NASA POWER site elevation (cell centre)", "Copernicus DEM GLO-30 (not loaded yet)"],
     mars: ["MOLA MEGDR, 128 px/° (mean over the cell)"],
-    note: "Only elevation is scored: Mars against the areoid, Earth against sea level. The Earth value is the elevation at the centre of each 2.5° cell, the Mars value the mean over the cell, so rugged Earth cells can differ. Relief, roughness and slope are not scored yet.",
-    rationale: "Terrain affects descent and landing, and whether a location is a plausible landing site or base.",
+    note: "Only elevation is scored: Mars against the areoid, Earth against sea level. The Earth value is the elevation at the centre of each 2.5° cell, the Mars value the mean over the cell, so rugged Earth cells can differ. Relief, roughness and slope are not covered.",
+    rationale: "Elevation affects descent and landing and how plausible a location is as a Mars landing site or base.",
   },
   {
     id: "bedforms",
@@ -94,8 +94,8 @@ export const CRITERIA = [
     measures: ["Bedform size and spacing"],
     earth: ["Sentinel-2 (not loaded yet)", "Landsat (not loaded yet)"],
     mars: ["HiRISE (not loaded yet)", "CTX (not loaded yet)"],
-    note: "No data is loaded for either planet yet, so this criterion is not scored. Some large Mars ripples have no Earth equivalent.",
-    rationale: "Wind-blown sand wears rovers down and reduces the irradiance reaching solar panels.",
+    note: "No data is loaded for either planet yet, so this criterion is not included in the score. Some large Mars ripples have no Earth equivalent.",
+    rationale: "Wind-driven dunes and ripples can wear a rover out and cut the solar irradiance reaching its panels.",
   },
   {
     id: "caves",
@@ -111,7 +111,7 @@ export const CRITERIA = [
     earth: ["No global Earth cave dataset is loaded (ASU Lava Tube Database, Ape Cave and similar are site catalogues)"],
     mars: ["USGS MGC3 cave catalog"],
     note: "Not scored for Earth, which has no continuous cave data here. Mars lava tubes are 10–100× wider, so diameters would be compared on a log scale.",
-    rationale: "Caves shelter people and equipment from radiation and temperature extremes.",
+    rationale: "Subsurface caves (compared by skylight or pit presence and relative tube diameter) shelter people and equipment from radiation and temperature extremes.",
     // Earth lava-tube databases cluster around volcanic provinces; Mars MGC3 is concentrated
     // along the Tharsis/Elysium volcanic belt. Boxes are loose envelopes of the catalogs.
     coverage: {
@@ -146,7 +146,7 @@ export const CRITERIA = [
     earth: ["NASA POWER 2 m air temperature (monthly climatology)"],
     mars: ["Mars Climate Sounder (mean)", "Mars Climate Database snapshots (annual minimum, diurnal range)"],
     note: "Compared in Kelvin. Earth minimum and range come from monthly means of daily extremes; Mars minimum and range come from 4 seasons × 4 local times, so Mars extremes are approximate.",
-    rationale: "Temperature affects battery health and material stress, and drives the design of rovers, suits, landers and modules.",
+    rationale: "Temperature affects battery health and material stress, and shapes the design and materials of rovers, space suits, landing equipment and rocket modules.",
   },
   {
     id: "aridity",
@@ -161,8 +161,8 @@ export const CRITERIA = [
     measures: ["Water vapor column", "Vegetation (NDVI)"],
     earth: ["ERA5 2 m dewpoint, converted to a water vapour column (Reitan 1963 estimate)"],
     mars: ["Mars Climate Database (MCD)"],
-    note: "Only the water vapour column is scored (kg/m²). Mars columns are about 1000× smaller than Earth's, so scores are near 0 everywhere and this criterion gets little weight. Vegetation is not scored.",
-    rationale: "Aridity limits where microbes can survive and helps model the Martian climate.",
+    note: "Only the water vapour column is scored (kg/m²). Mars columns are about 1000× smaller than Earth's, so scores are near 0 everywhere and this criterion gets little weight. Vegetation is not covered.",
+    rationale: "Aridity (biological habitability) limits where microbes and simple organisms can survive, and simulating it helps us understand Mars’s climate.",
   },
   {
     id: "dust",
@@ -192,7 +192,7 @@ export const CRITERIA = [
     earth: ["ESA CCI Permafrost fraction (25–85°N)", "Gruber 2012 permafrost zonation index (elsewhere, 60°S–90°N)"],
     mars: ["Odyssey GRS neutron and hydrogen maps"],
     note: "Both sides are on a 0–1 scale but measure different things: Mars is GRS water content, Earth is permafrost fraction or likelihood. Antarctica (south of 60°S) is not covered.",
-    rationale: "Buried ice is a source of drinking water, oxygen and fuel for a Mars base.",
+    rationale: "Buried ice is a key source of drinking water, oxygen and fuel, all needed to start a Mars colony.",
     // ESA CCI covers 25-85 N and the Gruber index 60 S-90 N, so Earth coverage is 60 S-90 N.
     // The Mars GRS maps are global in principle but only have values between about 60 S and 60 N.
     coverage: { earth: [{ latMin: -60, latMax: 90 }], mars: "global" },
@@ -212,7 +212,7 @@ export const CRITERIA = [
     earth: ["ERA5 hourly relative humidity and temperature"],
     mars: ["Mars Climate Database (MCD)"],
     note: "Fraction of time above each salt's deliquescence point; each salt is compared only with the same salt and the criterion is the mean of the three.",
-    rationale: "Perchlorates pull moisture from the air to form liquid brine, one route to surface water on Mars.",
+    rationale: "Perchlorate salts pull moisture from the air to form liquid brine, one way to obtain liquid water at the surface of Mars. The measure is how often a place is humid and cold enough for each salt to absorb water.",
   },
   {
     id: "periglacial",
@@ -227,7 +227,7 @@ export const CRITERIA = [
     earth: ["ESA CCI Permafrost fraction (stand-in; ice-wedge polygon data is not loaded yet)"],
     mars: ["Global map of gullied hillslopes (Noblet et al.)"],
     note: "The Earth value is the same permafrost fraction used for ice, so the two criteria move together on Earth. Mars gullied terrain occurs only at 26–83°S and 28–76°N.",
-    rationale: "Freeze–thaw landforms point to where ground ice is present.",
+    rationale: "Patterned ground and similar landforms show that ice in the soil has frozen and thawed, which helps locate ground ice.",
     coverage: {
       earth: [{ latMin: 25, latMax: 90 }],
       mars: [{ latMin: 28, latMax: 76 }, { latMin: -83, latMax: -26 }],
@@ -246,7 +246,7 @@ export const CRITERIA = [
     earth: [],
     mars: ["Global map of gullied hillslopes (Noblet et al.)"],
     note: "No Earth gully dataset is loaded, so this criterion is not scored for Earth locations.",
-    rationale: "Gullies suggest recent flowing material, which matters for where liquid water or brines could occur.",
+    rationale: "Gullies are a sign of freezing and thawing ice on the ground, which can point to where liquid water or brines occur.",
     coverage: {
       earth: [],
       mars: [{ latMin: 28, latMax: 76 }, { latMin: -83, latMax: -26 }],

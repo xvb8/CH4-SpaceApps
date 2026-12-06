@@ -180,7 +180,7 @@ function renderCriteria() {
           <dl>
             <dt>Earth</dt><dd>${c.earth.map(esc).join("<br>")}</dd>
             <dt>Mars</dt><dd>${c.mars.map(esc).join("<br>")}</dd>
-            <dt>Rule</dt><dd>${(c.parts || [{ name: c.name, rule: c.rule }]).map((p) => `${esc(p.name)}: ${p.scored === false ? "not scored yet" : esc(RULES[p.rule.type].label)}`).join("<br>")}</dd>
+            <dt>Rule</dt><dd>${(c.parts || [{ name: c.name, rule: c.rule }]).map((p) => `${esc(p.name)}: ${p.scored === false ? "not covered" : esc(RULES[p.rule.type].label)}`).join("<br>")}</dd>
           </dl>
           ${c.note ? `<p class="crit-note">${esc(c.note)}</p>` : ""}
         </div>`;
@@ -632,20 +632,27 @@ function setupChartControls() {
 
 /** Method section: scoring rule per criterion. */
 function renderRules() {
-  // One heading row per criterion, then its parts (the similarity criteria grouped under it).
+  // Formal layout: numbered criterion spans its component rows; columns are Component | Rule | Formula.
   const rule = (ru) => {
     const r = RULES[ru.type];
     const extra = ru.type === "gap" ? `, scale ${ru.scale}${ru.unit ? ` ${ru.unit}` : ""}` : "";
-    return `<td>${esc(r.label)}</td><td><code>${esc(r.formula)}${esc(extra)}</code></td>`;
+    return `<td class="rules-rule">${esc(r.label)}</td><td class="rules-formula">${esc(r.formula)}${esc(extra)}</td>`;
   };
-  const rows = CRITERIA.map((c) => [
-    `<tr class="rules-group"><th colspan="3" scope="rowgroup">${esc(c.name)}</th></tr>`,
-    ...(c.parts || [{ name: c.name, rule: c.rule }]).map((p) => p.scored === false
-      ? `<tr><td class="rules-part">${esc(p.name)}</td><td colspan="2"><em>not scored yet</em></td></tr>`
-      : `<tr><td class="rules-part">${esc(p.name)}</td>${rule(p.rule)}</tr>`),
-  ].join("")).join("");
+  const rows = CRITERIA.map((c, i) => {
+    const parts = c.parts || [{ name: c.name, rule: c.rule }];
+    return parts.map((p, j) => {
+      const head = j === 0
+        ? `<th scope="rowgroup" rowspan="${parts.length}" class="rules-crit"><span class="rules-no">${i + 1}</span>${esc(c.name)}</th>`
+        : "";
+      const body = p.scored === false
+        ? `<td class="rules-rule rules-na" colspan="2">Not covered</td>`
+        : rule(p.rule);
+      return `<tr class="${j === 0 ? "rules-first" : ""}">${head}<td class="rules-part">${esc(p.name)}</td>${body}</tr>`;
+    }).join("");
+  }).join("");
   $("#rulesTable").innerHTML = `
-    <thead><tr><th>Criterion</th><th>Rule</th><th>s<sub>ik</sub></th></tr></thead>
+    <caption>Table 1. Similarity rule applied to each component of each criterion (Δ = Earth value − Mars value).</caption>
+    <thead><tr><th scope="col">Criterion</th><th scope="col">Component</th><th scope="col">Rule</th><th scope="col">Similarity s<sub>ik</sub></th></tr></thead>
     <tbody>${rows}</tbody>`;
 }
 
