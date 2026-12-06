@@ -27,6 +27,8 @@ the anchor-region pipeline):
     gullies  Noblet gullied hillslopes   -> periglacial, gullies (only inside the mapped bands)
     mola     MOLA MEGDR topography       -> topography   (needs the .lbl/.img tiles)
     mcs      MCS DDR surface temperature -> temperature  (needs the DDR .TAB + .FMT)
+    tes      TES mineral maps (ASU VICAR)  -> rocks (basaltic, carbonate, sulfate, silica; needs
+                                              tools/tes_asu_fetch.py --rocks)
 
 Output (data/mars_grid.json): row-major cells, south to north then west to east,
 so the cell holding (lat, lon) is index  row * nlon + col  with
@@ -49,12 +51,14 @@ from parsers.geo import lon_180  # noqa: E402
 MARS_RADIUS_KM = 3389.5
 CRITERIA_IDS = ["rocks", "chemistry", "topography", "bedforms", "caves", "temperature", "aridity", "dust", "ice", "salts", "periglacial", "gullies",
                 # extra scored parts of multi-part criteria (js/criteria.js `key`s)
-                "temperature_min", "temperature_range", "salts_ca", "salts_mg", "salts_na"]
+                "temperature_min", "temperature_range", "salts_ca", "salts_mg", "salts_na",
+                "rocks_basaltic", "rocks_carbonate", "rocks_sulfate", "rocks_silica"]
 CHEM_ELEMENTS = ["cl", "fe", "h2o", "k", "si", "th"]
-ALL_LAYERS = ["grs", "caves", "gullies", "mola", "mcs", "mcd", "dust"]
+ALL_LAYERS = ["grs", "caves", "gullies", "mola", "mcs", "mcd", "dust", "tes"]
 # which UI criteria each layer produces (used to keep the others when only some layers are rebuilt)
 LAYER_CRITERIA = {"grs": ["chemistry", "ice"], "caves": ["caves"], "gullies": ["periglacial", "gullies"],
-                  "mola": ["topography"], "mcs": ["temperature"], "mcd": ["aridity", "salts", "salts_ca", "salts_mg", "salts_na", "temperature_min", "temperature_range"], "dust": ["dust"]}
+                  "mola": ["topography"], "mcs": ["temperature"], "mcd": ["aridity", "salts", "salts_ca", "salts_mg", "salts_na", "temperature_min", "temperature_range"], "dust": ["dust"],
+                  "tes": ["rocks", "rocks_basaltic", "rocks_carbonate", "rocks_sulfate", "rocks_silica"]}
 REGIONAL_LAYERS = {"mola", "mcs"}  # layers that --bbox restricts
 
 
@@ -333,6 +337,30 @@ def layer_dust(raw, step, nlat, nlon, o):
     return f"Montabone dust from {len(m.files)} file(s), {n} cells"
 
 
+def layer_tes(raw, step, nlat, nlon, o):
+    """Rocks and minerals from the TES mineral maps in data/real/tes (tools/tes_asu_fetch.py --rocks).
+    A cell takes the mean of the valid pixels inside it and needs --tes-min-valid of them; cells
+    beyond --tes-lat-max stay null because TES coverage thins toward the poles."""
+    from parsers.tes import TES
+    t = TES()
+    for why in t.problems:
+        log(f"  tes: skipped {why}")
+    if not t.classes:
+        raise FileNotFoundError("no complete TES mineral maps in data/real/tes (run tools/tes_asu_fetch.py --rocks)")
+    n = 0
+    for idx in range(len(raw)):
+        lat, lon = cell_center(idx, step, nlon)
+        if abs(lat) > o.tes_lat_max:
+            continue
+        v = t.cell(lat, lon, step, o.tes_min_valid)
+        if v:
+            for k, val in v.items():
+                raw[idx]["tes_" + k] = val
+            n += 1
+    return (f"TES classes {', '.join(t.classes)} ({len(t.maps)} maps), {n} cells with data "
+            f"(|lat| <= {o.tes_lat_max:g}, >= {o.tes_min_valid:.0%} valid pixels)")
+
+
 # ------------------------------------------------------- row -> UI criterion value
 def ui_values(row):
     """Raw parser columns -> one value per UI criterion (mirrors tools/csv_to_ui_json.mjs)."""
@@ -342,10 +370,17 @@ def ui_values(row):
     # geology is the mean of the six elements, so it is only comparable between cells
     # where all six exist; a mean of whatever subset is present is a different quantity.
     geology = sum(chem) / len(chem) if all(v is not None for v in chem) else None
+    # Rocks: the four TES classes are scored one at a time; the display value is their total, which
+    # is only comparable between cells where all four exist (like chemistry).
+    classes = [row.get("tes_" + k) for k in ("basaltic", "carbonate", "sulfate", "silica")]
     tube = c.get("cave_tube_diameter")
     caves = tube if tube is not None else c.get("cave_skylight_pit")
     return {
-        "rocks": None,     # needs CRISM / TES mineral layers (readers exist; not wired into the grid yet)
+        "rocks": sum(classes) if all(v is not None for v in classes) else None,
+        "rocks_basaltic": row.get("tes_basaltic"),
+        "rocks_carbonate": row.get("tes_carbonate"),
+        "rocks_sulfate": row.get("tes_sulfate"),
+        "rocks_silica": row.get("tes_silica"),
         "chemistry": geology,
         "bedforms": None,  # no Mars bedform dataset loaded yet
         "topography": c.get("elevation"),
@@ -394,6 +429,10 @@ def main(argv=None):
                     help="limit MOLA and MCS to this region (degrees east), e.g. --bbox -10 30 60 100")
     ap.add_argument("--fresh", action="store_true",
                     help="ignore the existing output file instead of keeping criteria this run did not rebuild")
+    ap.add_argument("--tes-lat-max", type=float, default=60.0,
+                    help="TES rocks: leave cells poleward of this latitude empty (default 60)")
+    ap.add_argument("--tes-min-valid", type=float, default=0.5,
+                    help="TES rocks: share of a cell's pixels that must have data (default 0.5)")
     ap.add_argument("--mcs-my", type=int, default=33, help="Mars year to sample for MCS (default 33)")
     ap.add_argument("--mcs-samples", type=int, default=24, help="MCS days to sample through that year (default 24)")
     ap.add_argument("--mcs-dates", nargs="+", metavar="YYYY-MM-DD",
@@ -416,7 +455,7 @@ def main(argv=None):
         t0 = time.time()
         try:
             fn = {"grs": layer_grs, "caves": layer_caves, "gullies": layer_gullies,
-                  "mola": layer_mola, "mcs": layer_mcs, "mcd": layer_mcd, "dust": layer_dust}[name]
+                  "mola": layer_mola, "mcs": layer_mcs, "mcd": layer_mcd, "dust": layer_dust, "tes": layer_tes}[name]
             msg = fn(raw, args.step, nlat, nlon, args)
             built.append(name)
             log(f"[{name}] {msg} ({time.time() - t0:.1f}s)")

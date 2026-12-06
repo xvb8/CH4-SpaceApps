@@ -22,7 +22,7 @@ Earth data shipped with the app:
   infrared depth) and the GLiM lithology map with class-average chemistry (estimated, Th assigned by rock type).
   Rocks, bedforms, caves and gullies have no Earth data and are not scored.
 - [`data/mars_grid.json`](data/mars_grid.json:1) — 10,368 cells at 2.5° from MOLA, MCS, Odyssey GRS, the MCD, Montabone dust,
-  the MGC3 cave catalog and the Noblet gully map. Rocks and bedforms have no Mars data yet.
+  the MGC3 cave catalog and the Noblet gully map. Rocks come from the TES mineral maps (`data/real/tes`, 60°S–60°N; see below); bedforms have no Mars data yet.
 - [`data/earth_sites.json`](data/earth_sites.json:1) — ~30 named sites (Atacama, Death Valley, MDRS, ...), used only to
   label the nearest grid cells; they are not ranked while the grid exists.
 - [`data/mars_regions.json`](data/mars_regions.json:1) — 19 named Mars regions (quick picks and labels). Any Mars
@@ -31,7 +31,7 @@ Earth data shipped with the app:
 Site + grid rows use the 12-criterion schema defined in
 [`js/criteria.js`](js/criteria.js) (it matches the project's table of rules):
 `rocks, chemistry, topography, bedforms, caves, temperature, aridity, dust, ice, salts, periglacial, gullies`,
-plus the scored part values `temperature_min, temperature_range, salts_ca, salts_mg, salts_na`.
+plus the scored part values `temperature_min, temperature_range, salts_ca, salts_mg, salts_na, rocks_basaltic, rocks_carbonate, rocks_sulfate, rocks_silica`.
 A criterion's similarity is the mean of its scored parts that have a value on both sides.
 Criteria with no loaded data source are `null` and skipped by the scorer.
 Datasets with narrow footprints (e.g. Mars ice-wedge coverage, Earth lava-tube
@@ -44,6 +44,26 @@ Raw downloads in `data/real/` and `grs_data/` are converted into the per-site
 CSVs in [`data/parsed/`](data/parsed/.folder:1) by [`parsers/`](parsers/__init__.py:1)
 and [`parsers/run.py`](parsers/run.py:76). The website and the Python batch
 load the same JSON bundles so both paths always see the same numbers.
+
+### Rocks and minerals (Mars, TES)
+
+`python tools/tes_asu_fetch.py --rocks --out data/real/tes/` downloads seven global 2880 × 1440 float maps
+(olivine, clinopyroxene, orthopyroxene, plagioclase, quartz, carbonate, sulfate; 8 px/°, west edge −180°,
+row 0 = 90°N, `-1.0` = no data, a real `0.0` = none detected). It checks each file's size, because a dropped
+connection leaves a short file. `python tools/build_mars_grid.py --layers tes` ([`parsers/tes.py`](parsers/tes.py))
+then averages the valid pixels in each 2.5° cell and gives four scored classes:
+
+| column           | value                                                         |
+| ---------------- | ------------------------------------------------------------- |
+| `rocks_basaltic` | olivine + clinopyroxene + orthopyroxene + plagioclase (a sum) |
+| `rocks_carbonate`| carbonate                                                     |
+| `rocks_sulfate`  | sulfate                                                       |
+| `rocks_silica`   | quartz                                                        |
+| `rocks`          | total of the four, for display only (not scored)              |
+
+A class needs all of its layers in the cell, and a cell needs at least 50% valid pixels
+(`--tes-min-valid`) and `|lat| ≤ 60°` (`--tes-lat-max`), since TES coverage thins toward the poles. Phyllosilicates / clay
+has no TES map and is not scored. Earth has no rocks data yet, so the criterion is not scored for Earth.
 
 ## 3. Similarity, `s_ik`
 

@@ -25,6 +25,9 @@ Usage:
   python tools/tes_asu_fetch.py --layer TES_Thermal_Inertia_numeric \
       --format vicar --out data/real/tes/
 
+  # All seven TES maps the Rocks and minerals criterion uses (full size, size-checked, retried once)
+  python tools/tes_asu_fetch.py --rocks --out data/real/tes/
+
   # Regional crop around Jezero (lat/lon in degrees east)
   python tools/tes_asu_fetch.py --layer TES_Albedo \
       --bbox -5 25 70 90 --width 800 --height 600 --out data/real/tes/
@@ -55,17 +58,31 @@ LAYERS = {
     # Hematite
     "TES_Hematite":                ("TES crystalline hematite abundance (Christensen et al.)"),
     "TES_Hematite_mola":           ("TES hematite + MOLA shade"),
+    "TES_Hematite_numeric":        ("TES hematite (raw numeric) -- use --format vicar"),
     # Minerals (Bandfield et al.)
     "TES_Olivine":                 ("TES olivine abundance (Bandfield 2002)"),
     "TES_Clinopyroxene":           ("TES clinopyroxene abundance"),
     "TES_Orthopyroxene":           ("TES orthopyroxene abundance"),
     "TES_Plagioclase":             ("TES plagioclase abundance"),
-    "TES_KFeldspar":               ("TES K-feldspar abundance"),
+    "TES_KFeldspar":               ("TES K-feldspar abundance (no _numeric variant: the server returns an error)"),
+    # Raw numeric mineral maps used by the Rocks and minerals criterion (--rocks); checked to return
+    # VICAR files in Dec 2026. TES_Dust_Index_numeric and TES_Albedo_numeric return an error.
+    "TES_Olivine_numeric":         ("TES olivine (raw numeric) -- use --format vicar"),
+    "TES_Clinopyroxene_numeric":   ("TES clinopyroxene (raw numeric) -- use --format vicar"),
+    "TES_Orthopyroxene_numeric":   ("TES orthopyroxene (raw numeric) -- use --format vicar"),
+    "TES_Plagioclase_numeric":     ("TES plagioclase (raw numeric) -- use --format vicar"),
+    "TES_Quartz_numeric":          ("TES quartz (raw numeric) -- use --format vicar"),
+    "TES_Carbonate_numeric":       ("TES carbonate (raw numeric) -- use --format vicar"),
+    "TES_Sulfate_numeric":         ("TES sulfate (raw numeric) -- use --format vicar"),
     # Putzig TI
     "TES_Putzig_TI_Nighttime":     ("Putzig night-time TES thermal inertia"),
     "TES_Putzig_TI_Dayside_2007":  ("Putzig dayside 2007 TI"),
     "TES_Putzig_TI_Nightside_2007":("Putzig nightside 2007 TI"),
 }
+
+# The seven maps parsers/tes.py reads (hematite is fetched separately; it is not one of the rock classes)
+ROCK_LAYERS = ["TES_Olivine_numeric", "TES_Clinopyroxene_numeric", "TES_Orthopyroxene_numeric",
+               "TES_Plagioclase_numeric", "TES_Quartz_numeric", "TES_Carbonate_numeric", "TES_Sulfate_numeric"]
 
 FORMAT_MAP = {
     "png":   ("image/png", ".png"),
@@ -113,10 +130,48 @@ def download(url: str, dest: Path) -> int:
     return total
 
 
+def vicar_complete(path: Path, width: int, height: int) -> bool:
+    """True if a global float VICAR map has the byte size its own label says it should
+    (label + width*height*4). A dropped connection leaves a shorter file that reads without error."""
+    import re
+    try:
+        head = path.read_bytes()[:64]
+        m = re.search(rb"LBLSIZE=(\d+)", head)
+        return bool(m) and path.stat().st_size == int(m.group(1)) + width * height * 4
+    except OSError:
+        return False
+
+
+def fetch_rocks(out: Path, width: int = 2880, height: int = 1440) -> int:
+    failed = []
+    for layer in ROCK_LAYERS:
+        dest = out / f"{layer}_{width}x{height}.vicar"
+        for attempt in (1, 2):
+            if vicar_complete(dest, width, height):
+                break
+            if dest.exists():
+                print(f"  {dest.name}: incomplete, downloading again")
+            url = build_url(layer, "image/vicar", width, height, [-90, 90, -180, 180])
+            try:
+                size = download(url, dest)
+                print(f"  {layer}: {size/1e6:.2f} MB")
+            except OSError as e:
+                print(f"  {layer}: {e}", file=sys.stderr)
+        if not vicar_complete(dest, width, height):
+            failed.append(layer)
+    if failed:
+        print("FAILED (incomplete or missing): " + ", ".join(failed), file=sys.stderr)
+        return 1
+    print(f"{len(ROCK_LAYERS)} rock-mineral maps OK in {out}")
+    return 0
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--layer", help="Layer id (see --list)")
     p.add_argument("--list", action="store_true", help="List available layers and exit")
+    p.add_argument("--rocks", action="store_true",
+                   help="Download the 7 global TES mineral maps used by Rocks and minerals (needs --out)")
     p.add_argument("--format", choices=sorted(FORMAT_MAP), default="png",
                    help="Output format (png/jpeg/vicar/tiff)")
     p.add_argument("--bbox", type=float, nargs=4, metavar=("MINLAT", "MAXLAT", "WLON", "ELON"),
@@ -133,6 +188,11 @@ def main() -> int:
         for name, desc in LAYERS.items():
             print(f"  {name:36s} {desc}")
         return 0
+
+    if args.rocks:
+        if args.out is None:
+            p.error("--out is required with --rocks")
+        return fetch_rocks(args.out)
 
     if not args.layer:
         p.error("--layer is required (or use --list)")
