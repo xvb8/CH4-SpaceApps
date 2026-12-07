@@ -302,7 +302,7 @@ def layer_mcd(raw, step, nlat, nlon, o):
     data/real/mcd (fetch them with tools/mcd_snapshots.py). The MCD grid is coarse, so each cell takes
     the nearest MCD point's value."""
     from parsers import mcd as M
-    m = M.MCD()
+    m = M.MCD(o.mcd_dir) if getattr(o, "mcd_dir", None) else M.MCD()
     if not m.used:
         raise FileNotFoundError("no MCD snapshots in data/real/mcd (run tools/mcd_snapshots.py)")
     if m.unknown:
@@ -384,6 +384,7 @@ def main(argv=None):
     ap.add_argument("--step", type=float, default=2.5, help="cell size in degrees (default 2.5)")
     ap.add_argument("--out", default=os.path.join(ROOT, "data", "mars_grid.json"))
     ap.add_argument("--layers", nargs="+", choices=ALL_LAYERS, default=ALL_LAYERS)
+    ap.add_argument("--mcd-dir", default=None, help="folder of MCD snapshot CSVs (default data/real/mcd; use data/real/mcd_local for tools/mcd_local.py output)")
     ap.add_argument("--min-profiles", type=int, default=3,
                     help="MCS: minimum profiles in a bin before its temperature is used (default 3)")
     ap.add_argument("--fetch", action="store_true",
